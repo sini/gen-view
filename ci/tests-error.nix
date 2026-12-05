@@ -3564,7 +3564,7 @@ in
                   { };
               };
             }).value
-            "^gen-view\\.viewRelation: field 'engine' must be the resolution calculus publishing `resolve`, `wellFormed`, `labelOrder`, `buildRoots` and `eval`.*$";
+            "^gen-view\\.viewRelation: field 'engine' must be the resolution calculus publishing `resolve`, `wellFormed`, `labelOrder`, `mkRoots` and `eval`.*$";
         test-the-engine-is-a-required-field =
           refused
             (genView.viewRelation {

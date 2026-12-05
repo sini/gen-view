@@ -189,12 +189,12 @@ let
           && prelude.isFunction a.engine.resolve
           && a.engine ? wellFormed
           && a.engine ? labelOrder
-          && a.engine ? buildRoots
+          && a.engine ? mkRoots
           && a.engine ? eval
         then
           a.engine
         else
-          refuse "viewRelation" "field 'engine' must be the resolution calculus publishing `resolve`, `wellFormed`, `labelOrder`, `buildRoots` and `eval`; the lift, the walk, the admission and the order are its, and this construct steps no derivative of its own";
+          refuse "viewRelation" "field 'engine' must be the resolution calculus publishing `resolve`, `wellFormed`, `labelOrder`, `mkRoots` and `eval`; the lift, the walk, the admission and the order are its, and this construct steps no derivative of its own";
       # Restated from checked structure, never read off the element (den-hoag-dcvpi): the
       # admission through the authority's own constructor, the channel's name, and L̂.
       #
@@ -210,13 +210,17 @@ let
 
       # ── 1–3, OUTBOUND: THE GRAPH IS LIFTED INTO AN EVALUATED SCOPE AND THE CALCULUS WALKS IT ────
       # (den-hoag-gayc U2a.) `scopes` are the nodes; a letter `parent` is the calculus's containment
-      # and becomes the node record's `.parent` (`buildRoots`' `parentGraph`), a letter `imports` its
+      # and becomes the node record's `.parent` (`mkRoots`' `parentGraph`), a letter `imports` its
       # import relation, and every other letter `l` the attribute `edges-l`. Each is the graph's
       # CHECKED accessor (`checkedEdgesOf`), so a target is refused by the graph's own law where the
       # walk reads it. The marks are this relation's `marks` stamped as the scope's own (`marks`,
       # the importer's stated policy, ADR-0026; D3), so effective E = node marks ∩ admission is the
       # calculus's (ADR-0024: the query over `G|M`), and `withheld` is the record's.
-      checkedEdges = carrierLib.checkedEdgesOf "viewRelation" "graph." g.carrier g.scopes g.edges;
+      # The scopes are checked HERE, at this door, before any of them reaches the engine: the
+      # engine refuses a non-string node by its own name, and a field this door owns is refused by
+      # this door first (den-hoag-7gp66 P3 L2, row 14).
+      scopes = refusal.strings "viewRelation" "field 'graph.scopes'" g.scopes;
+      checkedEdges = carrierLib.checkedEdgesOf "viewRelation" "graph." g.carrier scopes g.edges;
       letters = g.carrier.labels.letters;
       parentLetter = "parent";
       importsLetter = "imports";
@@ -233,7 +237,7 @@ let
             from = s;
             to = t;
           }) ps
-      ) g.scopes;
+      ) scopes;
       lifted =
         engine.eval { parseParent = _: null; }
           (
@@ -250,12 +254,12 @@ let
             )
           )
           (
-            engine.buildRoots {
+            engine.mkRoots {
               parentGraph =
                 if elem parentLetter letters then
-                  engine.overlay (engine.vertices g.scopes) (engine.edges parentEdges)
+                  engine.overlay (engine.vertices scopes) (engine.edges parentEdges)
                 else
-                  engine.vertices g.scopes;
+                  engine.vertices scopes;
             }
           );
       outbound = engine.resolve {

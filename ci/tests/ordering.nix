@@ -63,7 +63,7 @@ let
 
   # O7's evaluator witness — `gen-scope`'s OWN roster and fold over the SAME declared relation, so
   # the gate's refusal and the evaluator's success are two answers about one substrate, not two.
-  wdsRoots = genScope.buildRoots {
+  wdsRoots = genScope.mkRoots {
     kinds = genScope.mkKinds [ (genScope.mkKind { } "host") ];
     parentGraph = genScope.edge {
       from = "child";
@@ -77,7 +77,7 @@ let
         v = 1;
       };
     };
-    types = {
+    kindById = {
       parent = "host";
       child = "host";
     };

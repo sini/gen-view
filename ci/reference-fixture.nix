@@ -58,7 +58,7 @@ let
         // attributes
       )
       (
-        s.buildRoots {
+        s.mkRoots {
           importGraph = s.overlays (
             map (
               e:
