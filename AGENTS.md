@@ -278,7 +278,7 @@ marker: a sort key must be injective, and a marker is shared by every value of i
 **`__` keys crossing the boundary** (R12 stated contracts; the census that reads these lines takes the
 first line of each):
 
-- `__element` — writer the carrier constructors (`lib/carrier.nix` and its sibling element modules), reader `elementOf` (`lib/elements.nix`); also written by gen-bind for its own `peerRelation` kind (`lib/crossing-adapter-set.nix`); pinned by gen (`ci/surface-paths.nix`, the six `combines`, `dedups` and `tieSets` element paths):
+- `__element` — writer the carrier constructors (`lib/carrier.nix` and its sibling element modules), reader `elementOf` (`lib/elements.nix`); also written by gen-scope for its calculus elements `wellFormed` and `labelOrder` (`lib/calculus.nix`; den-hoag-gayc D14) and by gen-bind for its own `peerRelation` kind (`lib/crossing-adapter-set.nix`); pinned by gen (`ci/surface-paths.nix`, the six `combines`, `dedups` and `tieSets` element paths):
   the carrier element's kind tag. A tag is a claim, not a proof: `elementOf` re-checks a shaped
   kind's structural fields; an unshaped kind is tag-tested only, and its fields are the owning
   library's to shape.
