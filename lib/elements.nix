@@ -7,7 +7,7 @@
 # silent answer, later. `elementOf` therefore re-checks the element's STRUCTURAL fields by type,
 # all the way down its nested elements, and refuses by name.
 #
-# ★ STRUCTURE, NEVER CONTENT. A structural field is one the constructor decides (rymxu's `decided`)
+# ★ STRUCTURE, NEVER CONTENT. A structural field is one the constructor decides (`decided` below)
 # or derives from its arguments: a name, a closed arm, a function, a nested element. Content is
 # the computed answer — a view relation's `value`, `contributions`, `shadowed`, `withheld`,
 # `dropped` — and is never forced here: its reader checks what it reads. Each check forces one
@@ -269,7 +269,7 @@ let
     };
   };
 
-  # The cross-field law a unit carries, decided with its fields (rymxu gate C2): a root target
+  # The cross-field law a unit carries, decided with its fields: a root target
   # names the channel of the relation it places.
   laws = {
     # The list laws above, over the element's own lists: what the library reads in place of the

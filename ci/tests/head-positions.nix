@@ -4,7 +4,7 @@
 # subject is a message.
 #
 # ★ The expected values are the spec's, evaluated at hub 9e9ac2a through the prototype
-# (`zakjg-4tier-run-9e9ac2a-r3.tsv`), and here they come from the published units.
+# (its 4-tier run, r3), and here they come from the published units.
 {
   genView,
   genScope,
