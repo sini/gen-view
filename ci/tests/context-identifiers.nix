@@ -13,7 +13,7 @@
 let
   f = import ../fixture.nix { inherit genView genScope; };
   v = genView;
-  ctx = s: "${builtins.substring 0 0 (toString (builtins.toFile "3tsd3-ctx" "x"))}${s}";
+  ctx = s: "${builtins.substring 0 0 (toString (builtins.toFile "identifier-ctx" "x"))}${s}";
   sN = [
     "a"
     "b"

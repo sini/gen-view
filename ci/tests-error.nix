@@ -736,7 +736,7 @@ in
           carrier = f.carrier;
           scopes = [
             "r"
-            "${builtins.substring 0 0 (toString (builtins.toFile "ar4kb-ctx" "x"))}zz"
+            "${builtins.substring 0 0 (toString (builtins.toFile "scope-ctx" "x"))}zz"
             "zz"
           ];
           edges = { };
@@ -2226,7 +2226,7 @@ in
     # `ci/tests/context-identifiers.nix`.
     flake.testsError.context-identifiers =
       let
-        ctx = s: "${builtins.substring 0 0 (toString (builtins.toFile "3tsd3-ctx" "x"))}${s}";
+        ctx = s: "${builtins.substring 0 0 (toString (builtins.toFile "identifier-ctx" "x"))}${s}";
         unknownLabel = expr: {
           inherit expr;
           expectedError = {
@@ -2277,7 +2277,7 @@ in
     # is `ci/tests/dedup-context.nix`.
     flake.testsError.dedup-context =
       let
-        a = builtins.toFile "kunjm-ctx-a" "a";
+        a = builtins.toFile "dedup-ctx-a" "a";
         bareA = builtins.unsafeDiscardStringContext a;
         w3 = "^gen-view\\.viewRelation: channel 'settings' collapses a datum at scope 'inc' holding a coercible set that is not a derivation and has attributes besides its coercion; a store dependency there is an edge the collapse cannot read, so it cannot carry it$";
         byDatum =
@@ -2315,7 +2315,7 @@ in
           ]) true;
           expectedError = {
             type = "ThrownError";
-            msg = "^gen-view\\.viewRelation: channel 'settings' collapses a non-string datum at scope 'inc' with 1 `==`-equal twin\\(s\\) whose store dependencies it does not carry \\(.*-kunjm-ctx-a\\); a collapse keeps its twins' dependency edges, and only a string can carry the union$";
+            msg = "^gen-view\\.viewRelation: channel 'settings' collapses a non-string datum at scope 'inc' with 1 `==`-equal twin\\(s\\) whose store dependencies it does not carry \\(.*-dedup-ctx-a\\); a collapse keeps its twins' dependency edges, and only a string can carry the union$";
           };
         };
         # A set carrying BOTH coercions is read through `__toString`, as `toJSON` reads it, so its
@@ -3315,16 +3315,16 @@ in
         # LAZINESS — each check forces a result's SHAPE, never its CONTENT. A throw seeded in content
         # stays unforced by what a consumer reads; the paired `-forced` cell shows the seed is live.
         test-control-a-throwing-datum-is-not-forced-by-the-key-or-wellFormed-checks = {
-          expr = builtins.length (seeded (throw "0gpyq seed")).contributions;
+          expr = builtins.length (seeded (throw "laziness seed")).contributions;
           expected = 3;
         };
-        test-control-the-datum-seed-is-live = cell (seeded (throw "0gpyq seed: forced")).value "^0gpyq seed: forced$";
+        test-control-the-datum-seed-is-live = cell (seeded (throw "laziness seed: forced")).value "^laziness seed: forced$";
         test-control-a-throwing-mark-name-is-not-forced-by-the-marks-check = {
           expr =
             builtins.length
               (marked (_: [
                 {
-                  name = throw "0gpyq seed";
+                  name = throw "laziness seed";
                   admits = _: true;
                 }
               ])).contributions;
@@ -3334,20 +3334,20 @@ in
           cell
             (marked (_: [
               {
-                name = throw "0gpyq seed: forced";
+                name = throw "laziness seed: forced";
                 admits = _: false;
               }
             ])).withheld
-            "^0gpyq seed: forced$";
+            "^laziness seed: forced$";
         test-control-a-throwing-over-datum-is-not-forced-by-the-element-check = {
           expr =
             builtins.length
-              (over (cs: cs ++ [ ((builtins.head cs) // { datum = throw "0gpyq seed"; }) ])).contributions;
+              (over (cs: cs ++ [ ((builtins.head cs) // { datum = throw "laziness seed"; }) ])).contributions;
           expected = 2;
         };
         test-control-the-over-datum-seed-is-live =
-          cell (over (cs: cs ++ [ ((builtins.head cs) // { datum = throw "0gpyq seed: forced"; }) ])).value
-            "^0gpyq seed: forced$";
+          cell (over (cs: cs ++ [ ((builtins.head cs) // { datum = throw "laziness seed: forced"; }) ])).value
+            "^laziness seed: forced$";
       };
 
     # ── HEAD POSITIONS AND THE JOINED TRACE: THE DOORS (spec §8 U2 and U3) ──

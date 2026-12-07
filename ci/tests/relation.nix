@@ -663,7 +663,7 @@ let
     let
       d = {
         type = "derivation";
-        outPath = "/nix/store/eunp3-self";
+        outPath = "/nix/store/self-drv";
         out = d;
       };
     in
@@ -1362,7 +1362,7 @@ in
     test-orderedfold-ranks-a-context-carrying-order-as-the-plain-one = {
       expr =
         let
-          ctx = s: "${builtins.substring 0 0 (toString (builtins.toFile "ar4kb-ctx" "x"))}${s}";
+          ctx = s: "${builtins.substring 0 0 (toString (builtins.toFile "scope-ctx" "x"))}${s}";
           run =
             order:
             map (c: c.scope)

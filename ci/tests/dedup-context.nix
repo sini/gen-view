@@ -7,8 +7,8 @@
 let
   f = import ../fixture.nix { inherit genView genScope; };
   v = genView;
-  a = builtins.toFile "kunjm-ctx-a" "a";
-  b = builtins.toFile "kunjm-ctx-b" "b";
+  a = builtins.toFile "dedup-ctx-a" "a";
+  b = builtins.toFile "dedup-ctx-b" "b";
   bareA = builtins.unsafeDiscardStringContext a;
   # equal to `a` in TEXT, carrying `b`'s context: `==` calls them equal
   aWithB = builtins.appendContext bareA (builtins.getContext b);
@@ -270,7 +270,7 @@ in
         let
           drv = {
             type = "derivation";
-            name = "kunjm-drv";
+            name = "dedup-drv";
             outPath = a;
           };
         in

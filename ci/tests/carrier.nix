@@ -684,7 +684,7 @@ in
           edges = { };
           data = [
             {
-              scope = "${builtins.substring 0 0 (toString (builtins.toFile "ar4kb-ctx" "x"))}zz";
+              scope = "${builtins.substring 0 0 (toString (builtins.toFile "scope-ctx" "x"))}zz";
               relation = "import";
               datum = [ "x" ];
             }
