@@ -70,11 +70,11 @@ own data; `ci/tests/entry.nix`'s hermetic fixture is what actually catches that 
 
 **Raw calculus** (the five): `edgeLabels` `dataOrder` `relations` are named exports; E and < are
 gen-scope's `wellFormed` and `labelOrder`, taken as element values by tag, because the calculus that
-walks them builds them (den-hoag-gayc D14) — plus `relatumLabels`, `carrier`, `scopeGraph`,
+walks them builds them — plus `relatumLabels`, `carrier`, `scopeGraph`,
 `relationEntries`, `relationLookup`, and `carrierElements` as the checkable enumeration of the five
 (their tags, each a constructor here or in gen-scope).
 
-★★ **`viewRelation` LIFTS THE GRAPH INTO THE CALCULUS AND WALKS IT THERE** (den-hoag-gayc U2a). It
+★★ **`viewRelation` LIFTS THE GRAPH INTO THE CALCULUS AND WALKS IT THERE**. It
 requires `engine` (gen-scope): the scopes become an evaluated scope, the letter `parent` its
 containment (a function — a scope with two `parent` targets is refused at the lift by name),
 `imports` its import relation, every other letter `l` an `edges-l` attribute reading the graph's
@@ -213,8 +213,8 @@ exactly one step of one pipeline. ★ Nor is it a second access path to
 holds a walk, a competition, a tie-set and a dedup; this reaches the **evaluator's live node set**
 from the id handed `compute` **at force time** and holds none of them.
 
-★★ **ONE OPERATOR, BOTH DIRECTIONS.** Both constructs require the authority's `resolve`
-(den-hoag-gayc): this one walks it `direction = "inbound"`, the converse taken after the marks are
+★★ **ONE OPERATOR, BOTH DIRECTIONS.** Both constructs require the authority's `resolve`:
+this one walks it `direction = "inbound"`, the converse taken after the marks are
 applied at the AUTHORED source (ADR-0024), so the two constructs share one engine check.
 `refusals.test-an-engine-publishing-no-queryreverse-refuses` carries it.
 
@@ -232,11 +232,11 @@ importers. This is why the refusal sweep needs a **populated** positive control:
 cannot tell a refusal from a node that legitimately gathered nothing.
 
 ★★ **`marks` IS REQUIRED ON BOTH, AND IT IS THE QUERY'S `bound`** (owner-ruled 2026-09-25,
-`den-hoag-wneo0`: ADR-0026's floor reaches injected-authority constructs). "No marks" is `_: [ ]`
+ADR-0026's floor reaches injected-authority constructs). "No marks" is `_: [ ]`
 written down. The authority's `resolve` is handed it as `bound`, and classifies the `imports` edge and
 the node record's `parent` at the node the edge leaves; a withheld edge is absent, and the record's
 `withheld` names its marks. `bound` only narrows: the scope's own floor is never reachable from the
-query (den-hoag-gayc D2, D3). `neededBy` uses **the
+query. `neededBy` uses **the
 same forward bound** — an edge is withheld by the **importer's** marks — so it stays the inverse of
 what `referenceResolution` reads; `reference.test-neededby-is-the-inverse-of-what-referenceresolution-reads`
 pins the target-side reading red. σ and π are the `dataFilter`, read off the node record. The contract
@@ -266,7 +266,7 @@ where every component sits under its own name; entries that collide on the key s
 The collision only degrades `trace`'s **primary** order to a tie, which the canonical-JSON secondary
 resolves.
 
-★ **Over a hand-built entry the two display routes split** (`den-hoag-g1qy0`): `edgeSortKey`
+★ **Over a hand-built entry the two display routes split**: `edgeSortKey`
 **refuses by name** any field it reads that `traceEntryOf` would not have minted (absent, not a
 record, an undeclared arm, or not a name), and `renderEntry` **discloses by type**
 (`builtins.typeOf`: string, number and path as values, else `‹set›`/`‹lambda›`/… markers) and never
@@ -278,7 +278,7 @@ marker: a sort key must be injective, and a marker is shared by every value of i
 **`__` keys crossing the boundary** (R12 stated contracts; the census that reads these lines takes the
 first line of each):
 
-- `__element` — writer the carrier constructors (`lib/carrier.nix` and its sibling element modules), reader `elementOf` (`lib/elements.nix`); also written by gen-scope for its calculus elements `wellFormed` and `labelOrder` (`lib/calculus.nix`; den-hoag-gayc D14) and by gen-bind for its own `peerRelation` kind (`lib/crossing-adapter-set.nix`); pinned by gen (`ci/surface-paths.nix`, the six `combines`, `dedups` and `tieSets` element paths):
+- `__element` — writer the carrier constructors (`lib/carrier.nix` and its sibling element modules), reader `elementOf` (`lib/elements.nix`); also written by gen-scope for its calculus elements `wellFormed` and `labelOrder` (`lib/calculus.nix`) and by gen-bind for its own `peerRelation` kind (`lib/crossing-adapter-set.nix`); pinned by gen (`ci/surface-paths.nix`, the six `combines`, `dedups` and `tieSets` element paths):
   the carrier element's kind tag. A tag is a claim, not a proof: `elementOf` re-checks a shaped
   kind's structural fields; an unshaped kind is tag-tested only, and its fields are the owning
   library's to shape.
