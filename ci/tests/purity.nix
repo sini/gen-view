@@ -168,9 +168,9 @@ in
     expected = [ ];
   };
 
-  # gen's one `builtins.toXML` reading is gen-prelude's `patternOf` (den-hoag-a48xt arm (a)). This
+  # gen's one `builtins.toXML` reading is gen-prelude's `patternOf`. This
   # library reads a function's pattern through it (`destructures`, lib/refusal.nix) and calls
-  # `toXML` nowhere (den-hoag-gtwxg gate C4).
+  # `toXML` nowhere.
   flake.tests.purity.test-the-library-calls-no-toxml = {
     expr = builtins.length (hitsIn sources "toXML");
     expected = 0;

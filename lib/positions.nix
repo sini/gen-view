@@ -6,7 +6,7 @@
 # therefore compared before any structural letter, and structure decides only between words sharing
 # one head. The same letter at the tail is compared only after the structure has already differed,
 # so structure decides and the rank is never read: measured on ADR-0029's reconsideration
-# (den-hoag-zakjg, cells `rTail_k2`/`rTail_k4`), that placement returns a plausible wrong answer and
+# (cells `rTail_k2`/`rTail_k4`), that placement returns a plausible wrong answer and
 # refuses nothing. Nothing in the raw calculus knows a letter is a head, and a raw `viewRelation`
 # still accepts a tail-placed rank; the invariant is this construction's, held at its door.
 #
@@ -68,8 +68,8 @@ let
     let
       site = "headPositions";
       a = fields site [
-        # The resolution calculus whose `wellFormed` and `labelOrder` build the lifted E and <
-        # (den-hoag-gayc D14). It is the same authority a `viewRelation` over the result is handed.
+        # The resolution calculus whose `wellFormed` and `labelOrder` build the lifted E and <.
+        # It is the same authority a `viewRelation` over the result is handed.
         "engine"
         "heads"
         "structure"

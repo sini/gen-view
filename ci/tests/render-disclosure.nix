@@ -1,4 +1,4 @@
-# ── A RENDERING DISCLOSES BY TYPE; IT NEVER COERCES AND NEVER ABORTS (den-hoag-g1qy0) ──
+# ── A RENDERING DISCLOSES BY TYPE; IT NEVER COERCES AND NEVER ABORTS ──
 # `renderEntry` is published over any entry, and a hand-built one may carry anything in any field.
 # Each leaf renders by `builtins.typeOf`: a string, a number and a path as values, every other type
 # as its marker. Before the split an `outPath`/`__toString` set rendered as the string it coerces

@@ -164,7 +164,7 @@ let
     let
       a = fields "viewRelation" [
         # The resolution calculus (gen-scope), injected: the graph is lifted into its evaluated
-        # scope and walked by its `resolve` (den-hoag-gayc U2a, D14). REQUIRED, as every authority
+        # scope and walked by its `resolve`. REQUIRED, as every authority
         # this library delegates to is: it reaches no evaluator of its own.
         "engine"
         "definition"
@@ -195,7 +195,7 @@ let
           a.engine
         else
           refuse "viewRelation" "field 'engine' must be the resolution calculus publishing `resolve`, `wellFormed`, `labelOrder`, `mkRoots` and `eval`; the lift, the walk, the admission and the order are its, and this construct steps no derivative of its own";
-      # Restated from checked structure, never read off the element (den-hoag-dcvpi): the
+      # Restated from checked structure, never read off the element: the
       # admission through the authority's own constructor, the channel's name, and L̂.
       #
       # ★ THE ALPHABET IS HANDED OVER SORTED, because L IS A SET here (`edgeLabels` refuses a
@@ -209,7 +209,7 @@ let
       name = def.channel.channel;
 
       # ── 1–3, OUTBOUND: THE GRAPH IS LIFTED INTO AN EVALUATED SCOPE AND THE CALCULUS WALKS IT ────
-      # (den-hoag-gayc U2a.) `scopes` are the nodes; a letter `parent` is the calculus's containment
+      # `scopes` are the nodes; a letter `parent` is the calculus's containment
       # and becomes the node record's `.parent` (`mkRoots`' `parentGraph`), a letter `imports` its
       # import relation, and every other letter `l` the attribute `edges-l`. Each is the graph's
       # CHECKED accessor (`checkedEdgesOf`), so a target is refused by the graph's own law where the
@@ -218,7 +218,7 @@ let
       # calculus's (ADR-0024: the query over `G|M`), and `withheld` is the record's.
       # The scopes are checked HERE, at this door, before any of them reaches the engine: the
       # engine refuses a non-string node by its own name, and a field this door owns is refused by
-      # this door first (den-hoag-7gp66 P3 L2, row 14).
+      # this door first.
       scopes = refusal.strings "viewRelation" "field 'graph.scopes'" g.scopes;
       checkedEdges = carrierLib.checkedEdgesOf "viewRelation" "graph." g.carrier scopes g.edges;
       letters = g.carrier.labels.letters;
@@ -269,7 +269,7 @@ let
       } lifted def.root;
 
       # ── 1–3, INBOUND: THE CONVERSE OVER THE SAME LIFT ──────────────────────────────────────
-      # (den-hoag-gayc U2e; ADR-0024.) The calculus's `direction = "inbound"` over `lifted`: from a
+      # (ADR-0024.) The calculus's `direction = "inbound"` over `lifted`: from a
       # scope each letter steps to the scopes whose authored edge names it, the marks are read at
       # the AUTHORED source before the converse is taken, and `withheld` is the record's. `parent`
       # reads `.parent`, so its converse steps to the scopes a scope contains (a relation, not a
@@ -299,7 +299,7 @@ let
 
       # Distance, folded along each witness. The residual derivative state — the admission policy
       # still in force at the arrival, the component the ⟨node, derivative-state⟩ collapse is keyed
-      # on — is the calculus's own `state` (den-hoag-gayc D13), never stepped here.
+      # on — is the calculus's own `state`, never stepped here.
       measured = map (ans: {
         inherit (ans) node path;
         distance = foldl' (
@@ -360,7 +360,7 @@ let
       ) projected;
 
       # ★★★ THE LOOKUP IS THE PUBLISHED `relationEntries`' OWN DEFINITION, `entriesOf`, NOT A PRIVATE
-      # TWIN OF IT — bound once per relation so the restated index is built once (den-hoag-dcvpi) —
+      # TWIN OF IT — bound once per relation so the restated index is built once —
       # and that is the whole of the fix, because the twin was identical BUT FOR THE REFUSAL. Reaching the data
       # component inline dropped (NR-Rel)'s undeclared-relation check, so a misspelled relation and
       # a declared relation with no datums both answered `[ ]`, indistinguishable in the result.
@@ -411,7 +411,7 @@ let
       # minimality and removing pairs ENLARGES the antichain. A mark composed by ∩ would be
       # powerless rather than binding.
       # Both ranks are restated from the checked layers under `labelOrder`'s own law, never read
-      # off the element (den-hoag-6vsvx), so a forged `rankOf` is inert and every rank is an int
+      # off the element, so a forged `rankOf` is inert and every rank is an int
       # by construction. `rankOf` answers for `$` as well as for every letter, so ONE function
       # covers L̂. Bound here, not inside `effectiveOrder`, because step 6's attribution reads them.
       rankUnder =
@@ -817,7 +817,7 @@ let
           # as it was: a licensed collapse across encoding classes is still not made, and still not
           # recorded.
           #
-          # ★ A COLLAPSE KEEPS ITS TWINS' DEPENDENCY EDGES (den-hoag-kunjm, the quotient rule). `==` is
+          # ★ A COLLAPSE KEEPS ITS TWINS' DEPENDENCY EDGES (the quotient rule). `==` is
           # blind to string context, so `idx` is addressed by text (`attrKey`: an attribute name
           # cannot carry context), and the kept datum carries the union of its `==`-equal twins'
           # edges — a string by its context, which is Nix's own concatenation. A non-string datum
@@ -831,10 +831,10 @@ let
           # unequal data drops the whole datum, as declared, and a non-string datum's twins are
           # never forced or walked, so its collapse is silent exactly as before the rule — the
           # declared boundary (ADR-0025 item 1 exception, README "Dedup and string context") that
-          # den-hoag-gkrtw retires. Nor is the KEPT datum forced by the collapse: under `byKey` the
+          # carrying every datum's edges retires. Nor is the KEPT datum forced by the collapse: under `byKey` the
           # union is the kept record's `datum` field, computed when the datum is read, so a record
           # read without its datum reads as it did before the rule. The rule itself is
-          # `enums.absorb`, which the set union reaches with string twins only. den-hoag-gkrtw
+          # `enums.absorb`, which the set union reaches with string twins only. Carrying every datum's edges
           # replaces it with the general quotient.
           #
           # ★ ADMISSION OF A NON-STRING COLLAPSE DEPENDS ON WALK ORDER, by construction: the

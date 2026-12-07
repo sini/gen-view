@@ -125,8 +125,8 @@ in
     };
     # A letter carrying string context ranks as the plain letter in gen-view's OWN construct: the
     # definition's `order` and the `orderMark` are both restated through the calculus's
-    # `labelOrder` (den-hoag-gayc D14), which must read a context-carrying letter by its text
-    # (den-hoag-we7kr). The plain arm is the reference; the flat arm is the control that the order
+    # `labelOrder`, which must read a context-carrying letter by its text.
+    # The plain arm is the reference; the flat arm is the control that the order
     # decides the answer here, so agreement is not two vacuous reads.
     test-a-context-carrying-letter-is-ranked = {
       expr = {
@@ -221,7 +221,7 @@ in
     # `isString` guard is read here directly: the discard COERCES an `outPath` set to its text, and
     # a key formed that way would admit the set as a name.
     # Step 6's trie node is a step prefix, so it holds scope ids: keyed by text, a context-carrying
-    # scope competes as its twin does (den-hoag-vvu9r).
+    # scope competes as its twin does.
     test-the-competition-keys-a-context-carrying-step-prefix = {
       expr =
         map (sc: map (c: builtins.unsafeDiscardStringContext c.scope) (f.partedRelation sc).contributions)

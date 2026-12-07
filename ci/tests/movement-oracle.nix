@@ -11,11 +11,11 @@
 #     across it (kind vs relation, placement arity): the edge record's library retired (ADR-0010 §3)
 #     and §9.5 ruled both questions (kind = relation ratified; the single-placement bound accepted).
 #   · Arm (d) on a TWO-survivor base under `union`: with a non-commutative combine its value is walk
-#     order, and whether that construction answers or refuses is `den-hoag-nq9p`'s open ruling (Q1).
+#     order, and whether that construction answers or refuses is an open ruling (Q1).
 #     Arm (d)'s ONE-survivor reading stays below (`test-o2-d-different-tieSet-does-NOT-move-the-hash`),
 #     where no disposition can reorder anything. The two-survivor axis IS read below too, but by
 #     comparing `orderedFold` against `orderedFold` — never against `union` — which carries no
-#     dependency on Q1's verdict (`reports/den-hoag-ff2uo-wtac7-recover-v0.md`). LEFT OUT: the third
+#     dependency on Q1's verdict. LEFT OUT: the third
 #     cell of that triad, which read `orderedFold` declared in the WALK's own order AGAINST `union`'s
 #     baseline, to isolate "declaring a different order" from "naming a tie-set at all" — that
 #     isolation is stated only in terms of `union`'s own two-survivor value, so it has no Q1-free

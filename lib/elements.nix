@@ -1,6 +1,6 @@
 # ELEMENT INTAKE — the one tag test every intake goes through, and what it re-checks.
 #
-# ★★ AN ELEMENT TAG IS A CLAIM, NOT A PROOF (p79do Q1; den-hoag-8rkc's basis: a value asserting
+# ★★ AN ELEMENT TAG IS A CLAIM, NOT A PROOF (a value asserting
 # the marker "has claimed something about its own origin; that is why intake reads the field TYPES
 # as well as the marker"). A hand-built record carrying `__element = "unit"` reaches every consumer
 # without passing `unit`, so the tag test alone admits it and the consumer meets an abort, or a
@@ -13,23 +13,23 @@
 # `dropped` — and is never forced here: its reader checks what it reads. Each check forces one
 # field to WHNF and no further, WITH ONE EXCEPTION: the three label-population lists (`letters`,
 # and `names` twice) are checked element by element by their constructor's own law, because the
-# library decides membership by reading those lists (den-hoag-l83dk). So the cost is the size of
+# library decides membership by reading those lists. So the cost is the size of
 # the element TREE plus, per label-population element in it, that list's law — O(|L|·w) for L,
 # w the longest letter, and O(|R|), O(|Λ|) — a constant in the data.
 #
 # ★ WHAT THIS DOES NOT CLOSE, named so nobody reads it as closed: a forged CONTENT field of the
 # right type and the constructor's law (a `data` listing other datums) is the cooperative-caller
-# residue 8rkc names. An operation or value the library can restate from checked structure is
+# residue. An operation or value the library can restate from checked structure is
 # restated and never read — `member` from the lists above, the walk's `step` and `stateKey` from
-# gen-graph's kernel (l83dk), the edge component from `carrier`, `scopes` and `edges` under the
-# constructor's own law (`checkedEdgesOf`, den-hoag-cer8j), and `datumsAt` from `data`, `expr` from
+# gen-graph's kernel, the edge component from `carrier`, `scopes` and `edges` under the
+# constructor's own law (`checkedEdgesOf`), and `datumsAt` from `data`, `expr` from
 # `expression`, L̂ from `letters` and a definition's or relation's `name` from its `channel`, each
-# under its constructor's law (`dataLaw`, `exprOf`, den-hoag-dcvpi), and `combine`'s `op`, `unit`,
+# under its constructor's law (`dataLaw`, `exprOf`), and `combine`'s `op`, `unit`,
 # `associative` and `setSemilattice` from its checked `arm` through the whitelist table
 # (`combineOf`) and `labelOrder`'s `rankOf` from `layers` and `endOfPath` under its constructor's
-# law (`orderLaw`, den-hoag-6vsvx) — so a forged one is a claim nothing here reads; each stays
-# published and is never read. A caller-authored function's RESULT is checked where it is applied
-# (den-hoag-0gpyq's class). Other lists' ELEMENTS are checked where they are read (`tupleKey`,
+# law (`orderLaw`) — so a forged one is a claim nothing here reads; each stays
+# published and is never read. A caller-authored function's RESULT is checked where it is applied.
+# Other lists' ELEMENTS are checked where they are read (`tupleKey`,
 # `attrKey`, `rankOf`).
 #
 # ★ A KIND WITH NO SHAPE HERE IS TAG-TESTED ONLY, EXACTLY AS BEFORE. `elementOf` is consumed
@@ -45,19 +45,19 @@
 #
 # COST, MEASURED (`nrFunctionCalls`): an intake pays O(its element tree) plus its label lists'
 # laws, constant in the data, and a door re-entered with an already-checked value pays it again
-# (l83dk, measured: building one `viewRelation` from its constructors re-runs L's law about 15
+# (measured: building one `viewRelation` from its constructors re-runs L's law about 15
 # times — 346 calls per letter against 22 for one run — so on the name-only path a 5-letter
 # alphabet costs 11,789 → 13,056 calls (+11%) and a 2,000-letter one 64,364 → 681,396, and the
 # fixture's walk at 400 scopes moves by under 1%). On the scheduling path, which does not
 # materialize, `accumulatorOrder` over n units each over its OWN relation costs 1,290 → 5,846
 # calls per unit at n = 400 and 1,326 → 5,881 at n = 4000 (4.4×), linear in n. Reading only `.name`
 # of a relation builds no data index: `name` is its definition's `channel`, and a relation over a
-# 400-scope graph read that way costs 18,717 calls (18,703 before den-hoag-dcvpi). A relation's
+# 400-scope graph read that way costs 18,717 calls (18,703 before derived values were restated). A relation's
 # datums are indexed once per relation (`entriesOf`), O(|scopes| + |data|). The published
 # `relationEntries` re-indexes on EVERY call, O(|data|) per call, so a consumer calling it once per
-# scope is quadratic: one datum per scope, 1,000 scopes, 498,611 → 12,513,625 calls
-# (den-hoag-dcvpi); one call over a graph, or `viewRelation`, pays the index once. Restating
-# `rankOf` runs `orderLaw` twice per `viewRelation` (den-hoag-6vsvx): +4 calls per letter
+# scope is quadratic: one datum per scope, 1,000 scopes, 498,611 → 12,513,625 calls;
+# one call over a graph, or `viewRelation`, pays the index once. Restating
+# `rankOf` runs `orderLaw` twice per `viewRelation`: +4 calls per letter
 # (790,541 → 798,570 at |L| = 2000), but its `elem`/`filter` work is O(|L|²) inside primops,
 # which `nrFunctionCalls` does not see — in WALL TIME the alphabet fixture goes 0.17 → 0.23 s at
 # |L| = 2000 and 0.75 → 1.22 s (+62%) at |L| = 6000; constant in the data. There is
@@ -79,7 +79,7 @@ let
 
   # ── THE LIST LAWS OF THE THREE LABEL POPULATIONS — one definition, run by each constructor
   # (`edgeLabels`, `relations`, `relatumLabels` in carrier.nix) and by the intake below. ───────────
-  # ★★ THE LIBRARY READS THESE LISTS, NEVER THE `member` IT PUBLISHES (den-hoag-l83dk), so the lists
+  # ★★ THE LIBRARY READS THESE LISTS, NEVER THE `member` IT PUBLISHES, so the lists
   # are what a forged element's membership is decided by, and the intake must hold them to the SAME
   # law the constructor does or a forged list is admitted where its constructor refuses it. One
   # definition is what makes the intake exactly as strict as the constructor and never stricter —
@@ -160,7 +160,7 @@ let
       names = list;
       member = fn;
     };
-    # E and < are gen-scope's elements (den-hoag-gayc D14): their shapes are the fields gen-scope's
+    # E and < are gen-scope's elements: their shapes are the fields gen-scope's
     # `wellFormed` and `labelOrder` build, over a PLAIN alphabet list, which `laws` reads under this
     # library's letter law.
     wellFormed = _: {
@@ -292,9 +292,9 @@ let
       site: at: e:
       builtins.isList (relatumNamesLaw site "field '${at}.names'" e.names);
     # A root target's two names are checked by `rootNames`, the one definition its constructor and
-    # every root consumer already share (h0e7t), so the refusal is the same one wherever it fires.
+    # every root consumer already share, so the refusal is the same one wherever it fires.
     # An output target's path is checked by `tupleKey`'s path position, the guard every output
-    # consumer already runs (qf55g), for the same reason.
+    # consumer already runs, for the same reason.
     target =
       site: _: e:
       if e.arm == "root" then

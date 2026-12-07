@@ -1,6 +1,6 @@
 # A datum or key carrying Nix string CONTEXT — a store path, the ordinary delivered case — is
 # addressed by its text and DECIDED by `==`, and a dedup collapse keeps its twins' dependency edges
-# where it can read them: the kept datum carries the union of its collapsed twins' contexts (den-hoag-kunjm, the quotient
+# where it can read them: the kept datum carries the union of its collapsed twins' contexts (the quotient
 # rule). Each cell reads the edges off the result; the context-free cells in `relation.nix` are
 # the control. The error half is `../tests-error.nix`, `flake.testsError.dedup-context`.
 { genView, genScope, ... }:
@@ -207,11 +207,11 @@ in
         read = [ "inc" ];
       };
     };
-    # ★ THE STATED BOUNDARY (den-hoag-kunjm S1, a declared ADR-0025 item 1 exception; README
+    # ★ THE STATED BOUNDARY (a declared ADR-0025 item 1 exception; README
     # "Dedup and string context"): a `byKey` collapse of `==`-equal NON-string data whose contexts
     # differ keeps the walk-first datum and loses `a`. `byKey` addresses the key and never walks the
     # datum, and a walk bounded to refuse deep input would refuse valid input (ADR-0032). This cell
-    # flips when den-hoag-gkrtw carries every datum's edges.
+    # flips when every datum's edges are carried.
     test-a-bykey-nonstring-collapse-of-equal-data-drops-the-twins-edge-the-stated-boundary = {
       expr = byKey (_: "K") [
         [ bareA ]
@@ -235,7 +235,7 @@ in
         edges = [ (pathsOf a) ];
       };
     };
-    # den-hoag-eunp3's pin of the held abort (`materialization-refusals`), flipped: a
+    # The pin of the held abort (`materialization-refusals`), flipped: a
     # function-bearing datum that carries string context dedups by `==` and keeps its edge.
     test-a-function-bearing-datum-with-string-context-dedups = {
       expr =
@@ -284,7 +284,7 @@ in
         edges = [ (pathsOf a) ];
       };
     };
-    # ── THE SET UNION: its `==`-collapse is the same quotient (den-hoag-kunjm F2) ──
+    # ── THE SET UNION: its `==`-collapse is the same quotient ──
     # ★ The walk-first element is the context-FREE one, so prelude `unique` keeps no edge.
     test-the-set-union-collapses-a-string-into-its-bare-twin-and-keeps-the-twins-edge = {
       expr =
@@ -303,9 +303,9 @@ in
         map pathsOf r.value;
       expected = [ (pathsOf a) ];
     };
-    # ★ THE STATED BOUNDARY for the union (den-hoag-kunjm F2, pending an owner reading; README
+    # ★ THE STATED BOUNDARY for the union (pending an owner reading; README
     # "Dedup and string context"): a collapse of `==`-equal NON-string elements keeps the
-    # walk-first element and loses `a`. Flips when den-hoag-gkrtw carries every datum's edges.
+    # walk-first element and loses `a`. Flips when every datum's edges are carried.
     test-the-set-union-non-string-collapse-drops-the-twins-edge-the-stated-boundary = {
       expr =
         let

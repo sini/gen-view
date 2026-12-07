@@ -174,13 +174,13 @@ in
     # gen-resolve's retired `cascade` construct decided about its `acc` flag and what it only
     # declared — R§10.1 (a retirement names what it carries forward or it is a deletion). This
     # cell pins that the record SURVIVES, never that it is true; the flag-check behaviour it
-    # describes is the existing cells above, cited there and not rewritten here (`den-hoag-p3y9`).
+    # describes is the existing cells above, cited there and not rewritten here.
     #
     # ★ THE LIVE CONTROL IS THE SECOND ARM OF THIS SAME EXPR, not a second cell — a one-armed
     # `present = true` would still pass against a `match` that has stopped discriminating.
     # `absentControl` is a probe DERIVED from the file's own content (its sha256), not a literal
     # typed here: a hardcoded random string, once committed, is itself a published token that a
-    # later sweep can quote back as a false live control (measured, `den-hoag-n3or2` — 52 such
+    # later sweep can quote back as a false live control (measured — 52 such
     # forms already burned across 128 files in den-ag-design). A content hash is reproducible,
     # changes automatically if the file changes, and cannot occur as a literal substring of the
     # text it was hashed from.

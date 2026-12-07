@@ -161,7 +161,7 @@ let
   #
   # ★ A HAND-BUILT RECORD REACHES THEM TOO (`edgeSortKey` over any entry), so each refuses by name a
   # record that is not a record, a field it reads that is absent, and an arm that is neither declared
-  # one, rather than aborting on the selection or keying an unknown arm as a root (`den-hoag-g1qy0`).
+  # one, rather than aborting on the selection or keying an unknown arm as a root.
   # `carrying site what r names` returns `r` unchanged once it is a record carrying every name.
   carrying =
     site: what: r: names:
@@ -205,7 +205,7 @@ let
   # `sourceKey` is guarded like its siblings: a source's scope and relation are names, and no
   # genuine construction carries anything else (`scopeGraph` and `relations` refuse a non-string),
   # so an `outPath`/`__toString` set here came from a hand-built entry and is refused by name rather
-  # than keyed as the string it coerces to (`den-hoag-g1qy0`).
+  # than keyed as the string it coerces to.
   sourceKey =
     source:
     let

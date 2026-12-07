@@ -80,7 +80,7 @@ let
     if ok v then v else refuse site "${role} returned ${renderValue v}; ${contract}";
 
   # `destructures v` — `v` is a function whose pattern is a set pattern (`{ x }:`, `{ x, ... }:`,
-  # `{ ... }:`, `{ }:`, `args@{ … }:`), read by `prelude.patternOf` (den-hoag-gtwxg), which is
+  # `{ ... }:`, `{ }:`, `args@{ … }:`), read by `prelude.patternOf`, which is
   # functor-aware the way `prelude.functionArgs` is: a functor is read through the lambda its
   # `__functor` applies. Where a construct applies `v` to a STRING or a LIST, a set pattern can
   # never be applied, and the site refuses that by name before the application aborts past
@@ -89,7 +89,7 @@ let
   # `nonAccessor` door already refuses a non-function there). It reads only the pattern's `kind`,
   # which gen-prelude decides from the applied lambda, so a functor's `__functionArgs` is not read
   # here; a rendering the reader cannot parse meets `gen-prelude.patternOf:`'s own named refusal,
-  # which this library propagates rather than reads as a verdict. The reader holds gen's one `builtins.toXML` parse (den-hoag-a48xt arm (a));
+  # which this library propagates rather than reads as a verdict. The reader holds gen's one `builtins.toXML` parse;
   # this library calls `toXML` nowhere (`ci/tests/purity.nix`).
   destructures = v: prelude.isFunction v && (prelude.patternOf v).kind == "set";
 
@@ -120,7 +120,7 @@ let
   marksContract =
     site: unit:
     let
-      # What Nix can apply (gen-prelude `isApplicable`, den-hoag-b6nyh). A callable `admits` is read
+      # What Nix can apply (gen-prelude `isApplicable`). A callable `admits` is read
       # for its pattern on the function the label meets (`applicablePatternOf`), asked only after
       # `isApplicable` holds, since outside that domain the read aborts.
       callable = prelude.isApplicable;

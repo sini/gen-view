@@ -102,7 +102,7 @@ in
           target = forgedStringPath;
           mode = "merge";
         }) "^gen-view\\.writesOf: a key component is \"x/y\"; a path in a key must be a list of strings$";
-        # `sourceKey` is guarded like its siblings (`den-hoag-g1qy0`): a non-string is refused by
+        # `sourceKey` is guarded like its siblings: a non-string is refused by
         # name, and so is an `outPath` set, which interpolation would have keyed as the string it
         # coerces to — equal to the plain source's key.
         test-a-non-string-source-scope-is-refused-by-name = refused (v.placement.sourceKey {
@@ -117,7 +117,7 @@ in
         }) "^gen-view\\.sourceKey: a key component is <a set>; a name in a key must be a string$";
       };
 
-    # ── A TRACE ENTRY'S FIELDS ARE REFUSED BY NAME AT THE SORT KEY (den-hoag-g1qy0) ──
+    # ── A TRACE ENTRY'S FIELDS ARE REFUSED BY NAME AT THE SORT KEY ──
     # Every entry `traceEntryOf` mints is typed at intake — its scope and channel by `targets.root`,
     # its relation, distance and path by its own arms — so `trace` and `hashTrace` never meet a value
     # canonical JSON would coerce. `edgeSortKey` is published over ANY entry, and a hand-built one
@@ -807,7 +807,7 @@ in
 
       # ★ STEP 9 READS THE ARM'S ASSOCIATIVITY, NEVER THE ELEMENT'S. The fold is a balanced
       # bracketing, which only associativity licenses, and `foldCombine` reads it from the arm's own
-      # record (`combineOf`, den-hoag-6vsvx), so a hand-built `associative = false` on a
+      # record (`combineOf`), so a hand-built `associative = false` on a
       # whitelisted arm is inert: the fold is the arm's and answers as the control above does.
       test-a-forged-non-associative-combine-is-inert-at-the-fold = {
         expr =
@@ -868,7 +868,7 @@ in
       };
     };
 
-    # ── AUTHORSHIP-VISIBILITY (den-hoag-2vzn) — §3's O1b AND O2c NAME THE REFUSAL BY MESSAGE ──
+    # ── AUTHORSHIP-VISIBILITY — §3's O1b AND O2c NAME THE REFUSAL BY MESSAGE ──
     # `ci/tests/relation.nix` asserts these refusals as booleans (`tryEval` cannot carry a message);
     # this suite is the half that pins WHICH refusal fired, on the same construction. Built locally
     # rather than importing `ci/tests/relation.nix`'s bindings: this file's fixtures are
@@ -1034,8 +1034,8 @@ in
           };
         };
 
-        # p79do C1: the same split-key refusal, its definition's constructor-made `name` forged to a
-        # lambda. uw098: the intake now re-checks `name` and refuses the forgery before the split-key
+        # The same split-key refusal, its definition's constructor-made `name` forged to a
+        # lambda. The intake now re-checks `name` and refuses the forgery before the split-key
         # render; the lambda still renders `<a lambda>` in a named, catchable refusal.
         test-a-forged-definition-name-renders-a-lambda-at-a-split-key = {
           expr =
@@ -1080,7 +1080,7 @@ in
         # changes WHICH refusal fires: this is now 6a's spanning message, naming `top`'s element and
         # its two competition keys, not the ordinary tieSet count. Z's message above and this one
         # are asserted on the SAME construction differing in exactly one route, so a cross-group
-        # collapse that silenced Z's refusal (den-hoag-2vzn's C1) would turn this cell from a
+        # collapse that silenced Z's refusal would turn this cell from a
         # spanning refusal into a silent `n = 2` evaluation and fail here.
         test-o2c-fixture-y-refuses-by-the-spanning-message-not-the-tieset-one = {
           expr =
@@ -1532,7 +1532,7 @@ in
       # a string: "yes"`; `admitsCycle = _: _: true` unwound to `error: expected a Boolean but
       # found a function`. Both are now named refusals, caught here the same way as the
       # non-function case above, because `illTypedAdmissions` checks the APPLIED result rather than
-      # the function's shape (`den-hoag-g8lo`; see `lib/ordering.nix`'s header on the same guard).
+      # the function's shape (see `lib/ordering.nix`'s header on the same guard).
       test-admitsCycle-wrong-return-type-is-named = {
         expr = builtins.deepSeq (v.boundedWellDefinedSchedule (
           wdsScheduleArgs
@@ -1566,11 +1566,11 @@ in
       };
 
       # ══ C-4 — A PATTERN FORMAL. Every set pattern is refused by name at the door
-      # (`destructures`, den-hoag-0gpyq): `admitsCycle` is applied to a string, so it can never
+      # (`destructures`): `admitsCycle` is applied to a string, so it can never
       # apply. `{ ... }:`, which `functionArgs` reports as `{ }`, was the residue: it passed the
-      # `isFunction` door and aborted UNCATCHABLY building `admissions` (den-hoag-6poeg landing gate
-      # 3, C-4). `prelude.patternOf` reads its pattern, so it is refused at the door too
-      # (den-hoag-gtwxg U2c).
+      # `isFunction` door and aborted UNCATCHABLY building `admissions`.
+      # `prelude.patternOf` reads its pattern, so it is refused at the door too.
+      #
       test-admitsCycle-pattern-formal-is-named = {
         expr = builtins.deepSeq (v.boundedWellDefinedSchedule (
           wdsScheduleArgs // { admitsCycle = { x }: true; }
@@ -1591,7 +1591,7 @@ in
       };
 
       # ══ C-5 — THE APPLIED-RESULT CHECK IS TOTAL OVER `nodes`, NOT CONDITIONAL ON A CYCLE
-      # EXISTING (den-hoag-6poeg landing gate 4, C-5) ══
+      # EXISTING ══
       # ★ THE FIXTURE IS THE WHOLE POINT OF THIS CELL. Every other `admitsCycle` cell above rides
       # `wdsScheduleArgs`, whose `declaredDependencies` is `wdsDeclaredCyclic`; this one overrides
       # it to `wdsDeclaredAcyclic`. Before this repair the check lived inside `badSccs`, behind
@@ -1617,7 +1617,7 @@ in
         };
       };
 
-      # ══ C-7 — THE CHECK REACHES PAST ELEMENT 0 OF `nodes` (den-hoag-6poeg landing gate 5) ══
+      # ══ C-7 — THE CHECK REACHES PAST ELEMENT 0 OF `nodes` ══
       # ★ THE FIXTURE NAMES `parent`, AND THAT IS THE WHOLE CELL. Every other `admitsCycle` cell
       # hands in an authority that is ill-typed for EVERY node, so all of them name `child` —
       # element 0 in every fixture here. Narrowing `illTypedAdmissions`' domain to
@@ -1803,7 +1803,7 @@ in
               };
             })
             "^gen-view\\.viewDefinition: field 'combine\\.arm' is <a lambda>, which is not one of the declared arms.*$";
-        # The unit is the arm's (`combineOf`, den-hoag-6vsvx), so a forged lambda unit is never
+        # The unit is the arm's (`combineOf`), so a forged lambda unit is never
         # rendered: the definition constructs, over the arm's `[ ]`.
         test-a-forged-combine-unit-lambda-is-inert = {
           expr =
@@ -1883,7 +1883,7 @@ in
         # ── C1: A RENDER RESTING ON HOW AN ELEMENT WAS BUILT ──
         # Each string below is a string on every genuine path only because a constructor made it one.
         # The forged element keeps the genuine tag and replaces one constructor-made field.
-        # ★ uw098: the tag is a claim, so the intake (`elementOf`) now re-checks that field and
+        # ★ The tag is a claim, so the intake (`elementOf`) now re-checks that field and
         # refuses the forgery before it reaches the render these cells were written against. What
         # each cell still pins is that the lambda renders `<a lambda>` in a named, catchable
         # refusal; the downstream renders stay as defence for genuine inputs.
@@ -1937,7 +1937,7 @@ in
               };
             }).value
             "^gen-view\\.viewRelation: field 'definition\\.combine\\.arm' is <a lambda>, which is not one of the declared arms.*$";
-        # ── den-hoag-l83dk: a label population's list is checked by its constructor's own law at
+        # ── A label population's list is checked by its constructor's own law at
         # intake, so a lambda planted in `letters` or `names` is refused THERE, rendered by its type,
         # and never reaches the unranked-letter, collision or alphabet-seam refusals these cells
         # used to pin. Each plant is the one it was; the refusal it meets is the intake's. ──
@@ -1995,10 +1995,10 @@ in
             dataOrder = f.key;
           }) "^gen-view\\.carrier: field 'labels\\.letters' carries a lambda where a string is required$";
 
-        # ── den-hoag-gen-view-refusal-sort-abort-tm84v: the name to report is chosen without a sort ──
+        # ── The name to report is chosen without a sort ──
         # `lessThan` aborts past `tryEval` on two lambdas, so before `sortNames` each of these read
         # `cannot compare a function with a function` where the refusal above belongs. Two forged
-        # names each, which is the least that reaches a comparison; since l83dk the comparison they
+        # names each, which is the least that reaches a comparison; since the intake checks the lists the comparison they
         # reach is the intake's list law, which reports the first non-string without sorting.
         test-two-forged-alphabet-letters-reach-labelOrder = cell (genScope.labelOrder {
           alphabet =
@@ -2077,7 +2077,7 @@ in
             }).value
             "^gen-view\\.viewRelation: field 'definition\\.order\\.alphabet' carries a lambda where a string is required$";
 
-        # ── den-hoag-gen-view-fields-attrnames-abort-txc33: `fields` refuses a non-attrset by name ──
+        # ── `fields` refuses a non-attrset by name ──
         # `attrNames` over a function aborts past `tryEval`, so before the `isAttrs` arm every
         # construct gated by `fields` did on a non-attrset argument.
         test-a-non-attrset-argument-is-refused-at-writesOf = cell (v.writesOf fn) "^gen-view\\.writesOf: the argument must be an attrset of this construct's fields, not a lambda \\(required: mode, relation, target\\)$";
@@ -2090,8 +2090,8 @@ in
     # contract `viewDefinition` states, `{ distance; from; label; to; } → int`; before that check its
     # refusal cells read `EvalError`, and the string distance was a VALUE compared lexicographically.
     # A rank is not checked but RESTATED: both orders' `rankOf` are re-derived from their checked
-    # `layers` and `endOfPath` (`orderLaw`), so every rank is an int by construction. That retires
-    # den-hoag-gen-view-value-comparator-abort-hvucx's refusal of a non-int rank (its M2); its
+    # `layers` and `endOfPath` (`orderLaw`), so every rank is an int by construction. That retires the
+    # value comparator's refusal of a non-int rank; its
     # property, that a forged rank never aborts past `tryEval`, is carried by the rank cells as
     # inertness. They hand in a genuine order with `rankOf` replaced: the tag survives `//`, so a tag
     # is a claim and not proof.
@@ -2108,7 +2108,7 @@ in
         # ci/tests/relation.nix's diamond: `a` is reached from `d` in one hop and in two, in one
         # derivative state, so step 4's projection compares the two arrivals' distances.
         # The letter is `up`: `parent` is the calculus's containment, a function, and `d` has two
-        # ancestors here (den-hoag-gayc U2a lift).
+        # ancestors here.
         dLabels = v.edgeLabels { letters = [ "up" ]; };
         dAdmission = genScope.wellFormed {
           alphabet = dLabels.letters;
@@ -2197,7 +2197,7 @@ in
         test-a-distance-rule-returning-a-string-is-refused-by-name =
           cell (diamondUnder (s: if builtins.isInt s.distance then "x" else 1)).value
             "^gen-view\\.viewRelation: channel 'd' declares a distance rule that returned \"x\" .*$";
-        # Both ranks are restated from the checked layers (`orderLaw`, den-hoag-6vsvx), so a
+        # Both ranks are restated from the checked layers (`orderLaw`), so a
         # non-int `rankOf` is never compared: the read equals the genuine one.
         test-a-forged-order-mark-rank-is-inert = {
           expr =
@@ -2273,7 +2273,7 @@ in
       };
 
     # A non-string datum cannot carry the union of its twins' edges, so a collapse that would drop
-    # one is refused by name (den-hoag-kunjm; den-hoag-gkrtw retires this refusal). The value half
+    # one is refused by name (it retires once every datum's edges are carried). The value half
     # is `ci/tests/dedup-context.nix`.
     flake.testsError.dedup-context =
       let
@@ -2422,7 +2422,7 @@ in
             msg = w3;
           };
         };
-        # ★ F1 = W3 (den-hoag-kunjm, owner-ruled): a context held BESIDE a coercion is an edge the
+        # ★ F1 = W3 (owner-ruled): a context held BESIDE a coercion is an edge the
         # walk cannot read (it stops at `outPath`, as the bucket address does), so a collapse holding
         # a non-derivation coercible set with siblings is refused by name. This was the pin of the
         # silent drop, `…-hidden-sibling-context-dropped-pending-F1`.
@@ -2776,12 +2776,12 @@ in
             "^gen-view\\.writesOf: the target names channel 'elsewhere' but the view relation is named 'settings'; .*$";
       };
 
-    # ── A CALLER-SUPPLIED FUNCTION'S RESULT IS REFUSED BY NAME WHERE IT IS CONSUMED (den-hoag-0gpyq) ──
+    # ── A CALLER-SUPPLIED FUNCTION'S RESULT IS REFUSED BY NAME WHERE IT IS CONSUMED ──
     # Each cell forces what a consumer reads, and no more. A function's result exists only at
     # application, so its check lives at the application (`returned`, lib/refusal.nix); each message
     # names the function's role, the input it was applied to and the value it returned. The
     # `-aborts` cells are the RESIDUE no check on a result can see, because the application itself
-    # aborts before a result exists (den-hoag-g8lo): they pin the evaluator's own error, unanchored,
+    # aborts before a result exists: they pin the evaluator's own error, unanchored,
     # and go red the day the behaviour changes.
     flake.testsError.function-result-refusals =
       let
@@ -2957,10 +2957,10 @@ in
               include = { ... }: [ ];
             }))
             "^gen-view\\.scopeGraph: the edge accessor 'include' destructures an attrset \\(formals: \\{ \\.\\.\\. \\}\\); .*$";
-        # den-hoag-gtwxg U2c: a functor is read through the lambda its `__functor` applies, so one
+        # A functor is read through the lambda its `__functor` applies, so one
         # destructuring is refused as a pattern, ahead of the lambda-only `nonAccessor` refusal it
-        # met before. The pattern's `kind` does not read a functor's `__functionArgs`
-        # (den-hoag-590wt), so one whose claim is malformed and whose lambda does not destructure
+        # met before. The pattern's `kind` does not read a functor's `__functionArgs`,
+        # so one whose claim is malformed and whose lambda does not destructure
         # meets the `nonAccessor` refusal, by this library's own name.
         test-an-edge-accessor-functor-pattern-formal-is-named =
           cell
@@ -3064,8 +3064,8 @@ in
               ])
             ))
             "^gen-view\\.viewRelation: field 'marks' at scope 'leaf' returned a mark whose 'admits' is <a lambda> destructuring an attrset \\(formals: x\\); .*$";
-        # A callable `admits` whose `__functor` destructures is read through that lambda
-        # (den-hoag-gtwxg U2c); `functionArgs` alone could not see it, and it aborted on application.
+        # A callable `admits` whose `__functor` destructures is read through that lambda;
+        # `functionArgs` alone could not see it, and it aborted on application.
         test-an-admits-functor-pattern-formal-is-named =
           cell
             (read (
@@ -3086,7 +3086,7 @@ in
             "^gen-view\\.viewRelation: field 'marks' at scope 'leaf' returned a mark whose 'admits' is <a set> destructuring an attrset \\(formals: y\\); .*$";
         # A functor `admits` whose `__functionArgs` is not an attrset of booleans applies (its
         # `__functor` takes a label), and the door reads only the pattern's `kind`, which does not
-        # read that claim (den-hoag-590wt), so it is admitted and its verdict counts.
+        # read that claim, so it is admitted and its verdict counts.
         test-an-admits-functor-with-malformed-functionArgs-applies = {
           expr =
             (read (
@@ -3104,7 +3104,7 @@ in
             )).contributions != [ ];
           expected = true;
         };
-        # CONTROL: a callable `admits` that is not a lambda still applies (den-hoag-g8lo F-K).
+        # CONTROL: a callable `admits` that is not a lambda still applies.
         test-control-a-functor-admits-applies = {
           expr =
             (read (
@@ -3120,7 +3120,7 @@ in
           expected = true;
         };
 
-        # den-hoag-b6nyh: `admits` is admitted by what Nix can apply (gen-prelude `isApplicable`, the
+        # `admits` is admitted by what Nix can apply (gen-prelude `isApplicable`, the
         # fuelled `__functor` walk) and its pattern read on the function the label meets. A functor
         # Nix cannot apply is refused by name, catchably, before its application aborts.
         test-an-admits-functor-returning-a-non-function-is-named =
@@ -3247,7 +3247,7 @@ in
             }).value
             "expected a set but found a list";
         # S13 — the step is binary, so its result on the accumulator alone is applied again: a unary
-        # step is refused by name at every contribution, the first and a later one (den-hoag-khmwt)
+        # step is refused by name at every contribution, the first and a later one
         test-a-unary-scan-step-is-named =
           cell
             (v.transform.scan {
@@ -3291,7 +3291,7 @@ in
         test-an-over-empty-set-formal-is-named =
           cell (over ({ }: [ ])).value
             "^gen-view\\.over: field 'f' destructures an attrset \\(formals: \\{ \\}\\); .*$";
-        # `prelude.patternOf` reads a pattern past any length of name (den-hoag-590wt), so a
+        # `prelude.patternOf` reads a pattern past any length of name, so a
         # positional lambda with a 1100-character name is admitted, and it applies as the identity
         # it is.
         test-an-over-function-with-a-long-name-applies = {
@@ -3350,7 +3350,7 @@ in
             "^0gpyq seed: forced$";
       };
 
-    # ── HEAD POSITIONS AND THE JOINED TRACE: THE DOORS (den-hoag-zakjg, spec §8 U2 and U3) ──
+    # ── HEAD POSITIONS AND THE JOINED TRACE: THE DOORS (spec §8 U2 and U3) ──
     # A tail-placed head and a rank tie are refused or unwritable THROUGH `headPositions`; a raw
     # `viewRelation` still accepts a tail word, and the invariant is this construction's. Each
     # `innerOf` failure mode is refused by name, except a throw, which is the caller's own error.
@@ -3506,8 +3506,8 @@ in
         }) "^gen-view\\.headPositions: field 'engine' must be the resolution calculus .*$";
       };
 
-    # The outbound walk is the calculus's over the graph LIFTED into an evaluated scope
-    # (den-hoag-gayc U2a): the letter `parent` is its containment, a function, and the lift is the
+    # The outbound walk is the calculus's over the graph LIFTED into an evaluated scope:
+    # the letter `parent` is its containment, a function, and the lift is the
     # injected authority's, so each half is refused by name where the lift meets it.
     flake.testsError.lift-refusals =
       let
@@ -3541,7 +3541,7 @@ in
               graph = twoParents;
             }).value
             "^gen-view\\.viewRelation: scope 'leaf' has 2 'parent' targets \\(mid, root\\); the letter 'parent' is the calculus's containment, which is a function.*$";
-        # The lift serves both arms (den-hoag-gayc U2e), so the inbound walk refuses it too.
+        # The lift serves both arms, so the inbound walk refuses it too.
         test-a-scope-with-two-parent-targets-is-refused-at-the-lift-inbound =
           refused
             (f.mkRelation {

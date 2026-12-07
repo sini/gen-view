@@ -232,7 +232,7 @@ let
 
   noMarks = _: [ ];
 
-  # A RAW gen-graph labelled graph, hand-built as data (den-hoag-gayc U2f): the value the ordering
+  # A RAW gen-graph labelled graph, hand-built as data: the value the ordering
   # door exists to reject and an argument `relationLookup` no longer takes. No constructor builds it.
   rawLabelled = {
     nodes = scopes;
@@ -293,7 +293,7 @@ let
 
   relation = mkRelation { };
 
-  # ONE LABEL INTO TWO SCOPES (den-hoag-vvu9r). `s —i→ x` and `s —i→ y —i→ z`, `x` and `z` each
+  # ONE LABEL INTO TWO SCOPES. `s —i→ x` and `s —i→ y —i→ z`, `x` and `z` each
   # contributing to entity "k" under `$ < i`. The two paths share the label `i` and part at the
   # scope, so van Antwerpen 2018 Fig. 1's `<p` leaves them unordered and both survive step 6, where
   # a label-word reading has `i·$` shadow `i·i·$`. `sc` spells every scope id (a context twin).

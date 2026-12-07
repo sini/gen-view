@@ -374,7 +374,7 @@ in
       expected = true;
     };
 
-    # ★★★ O7 (den-hoag-2vzn) — `relationLookup` IS `relationEntries`'s DATUM PROJECTION, on the SAME
+    # ★★★ O7 — `relationLookup` IS `relationEntries`'s DATUM PROJECTION, on the SAME
     # args, not a private twin computing the same answer by a second route. `relationEntries` is the
     # component reading with the ordinal every element coordinate needs (O5); `relationLookup` is
     # kept for callers that want only the datum. Asserted as an EQUALITY over the shared fixture's

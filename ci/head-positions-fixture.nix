@@ -1,4 +1,4 @@
-# THE HEAD-POSITIONS FIXTURE — ADR-0029's four-tier cases (den-hoag-zakjg, spec §6(iii)/(iv)) driven
+# THE HEAD-POSITIONS FIXTURE — ADR-0029's four-tier cases (spec §6(iii)/(iv)) driven
 # through `headPositions` and `joinedTrace`, read by `ci/tests/head-positions.nix` and by the refusal
 # cells in `ci/tests-error.nix`.
 #

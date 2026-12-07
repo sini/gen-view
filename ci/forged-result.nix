@@ -1,4 +1,4 @@
-# A FUNCTION AN ELEMENT CARRIES IS NEVER TRUSTED FOR ITS RESULT (den-hoag-l83dk; p79do Q1: a tag is
+# A FUNCTION AN ELEMENT CARRIES IS NEVER TRUSTED FOR ITS RESULT (a tag is
 # a CLAIM). Every function-typed field of every element shape (`elements.shapes`, the register the
 # intake re-checks against) is classified here, and the census cell holds the classification equal
 # to the register, so a function field added to a shape without a disposition reds this file.
@@ -149,7 +149,7 @@ let
       mode = "merge";
     };
   };
-  # A function NESTED inside a non-function, non-element field (den-hoag-cer8j): the top-level census
+  # A function NESTED inside a non-function, non-element field: the top-level census
   # above reads the shape register, which types such a field `set`/`list`/`any` and cannot see in.
   # This walks the genuine VALUES; a field whose value holds a function leaf needs a disposition.
   nestedDisposition = {
@@ -177,7 +177,7 @@ let
       ) (builtins.attrNames s)
     )
   ) (builtins.attrNames shapes);
-  # A derived VALUE is a claim too (den-hoag-dcvpi): every non-function, non-element field of every
+  # A derived VALUE is a claim too: every non-function, non-element field of every
   # shape is classified, and the census cell holds the classification equal to the register.
   #
   #   restated  the library derives the value from checked structure and never reads the field
@@ -352,9 +352,9 @@ in
       expr = builtins.sort builtins.lessThan nestedFields;
       expected = builtins.sort builtins.lessThan (builtins.attrNames nestedDisposition);
     };
-    # `scopeGraph` publishes no `labeled` (den-hoag-gayc U2f), and a caller's hand-built labelled
-    # record carried on the element is inert: no reader falls back to it when it is present
-    # (den-hoag-cer8j).
+    # `scopeGraph` publishes no `labeled`, and a caller's hand-built labelled
+    # record carried on the element is inert: no reader falls back to it when it is present.
+    #
     test-a-carried-labeled-is-inert = inert (viaGraph (f.graph // { labeled = f.rawLabelled; }));
     # what the restatement reads meets the constructor's law at the reading door
     test-forged-edges-with-a-non-accessor-are-refused-at-viewRelation = refused (viaGraph (
@@ -420,7 +420,7 @@ in
       refused (orderWith [ "_" ]).rankOf
         "^gen-scope\\.labelOrder: alphabet carries the reserved letter '_'";
     # The label-word law is this library's, not the calculus's (gen-scope admits any distinct string),
-    # so it is read at this library's intake of the order (den-hoag-gayc D14).
+    # so it is read at this library's intake of the order.
     test-a-forged-letters-carrying-a-metacharacter-is-refused-at-labelOrder =
       refused (v.viewDefinition (f.definitionArgs // { order = orderWith [ "a|b" ]; }))
         "^gen-view\\.viewDefinition: field 'order\\.alphabet' carries the letter 'a\\|b', which is outside the label word alphabet.*$";
@@ -475,7 +475,7 @@ in
       )) "^gen-view\\.carrier: 'import' is both a letter of L and a name in R;.*$";
 
     # unapplied — a forged result changes nothing the library answers
-    # restated — derived VALUES, from checked structure (den-hoag-dcvpi)
+    # restated — derived VALUES, from checked structure
     test-every-value-field-of-every-shape-has-a-disposition = {
       expr = builtins.sort builtins.lessThan valueFields;
       expected = builtins.sort builtins.lessThan (builtins.attrNames valueDisposition);
@@ -556,7 +556,7 @@ in
         })
         "^gen-view\\.writesOf: the target names channel 'other' but the view relation is named 'settings';.*$";
 
-    # restated — combine's arm-decided fields and labelOrder's rankOf (den-hoag-6vsvx)
+    # restated — combine's arm-decided fields and labelOrder's rankOf
     test-a-forged-combine-op-is-inert = inert (viaDef {
       combine = f.definition.combine // {
         op = _: _: [ "forged" ];

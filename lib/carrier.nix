@@ -182,7 +182,7 @@ let
   # ── E and < — label well-formedness and the label order are gen-scope's ─────────────────────
   # Fig. 1's `WFL ⊆ L*` and `<l ⊆ L̂ × L̂` are the resolution calculus's own parameters, so they are
   # constructed by the calculus that reads them (gen-scope `wellFormed` and `labelOrder`) and this
-  # library takes them as element values by their `__element` tag (den-hoag-gayc D14). Carrying a
+  # library takes them as element values by their `__element` tag. Carrying a
   # second constructor here would need a second derivative engine or a gen-scope input, and the
   # calculus is injected (`engine`) wherever a walk is run, never imported. What stays here is the
   # carrier's own law over them: one alphabet, the carrier's `L`, checked at `carrier`, and the
@@ -353,8 +353,8 @@ let
   # same argument; refusing it would be narrowing a law this library does not own.
   # `checkedEdgesOf site at c scopes edges` — the edge component of a scopeGraph under its
   # constructor's law, returned as the per-label accessors themselves, each result checked where it
-  # is read. The constructor and every reader run THIS on the element's `scopes` and `edges`
-  # (den-hoag-cer8j), so forged `edges`/`scopes` meet the constructor's own law, refused at the
+  # is read. The constructor and every reader run THIS on the element's `scopes` and `edges`,
+  # so forged `edges`/`scopes` meet the constructor's own law, refused at the
   # reading door. An accessor's RESULT is the graph's law wherever it is applied, so its refusal
   # names `scopeGraph` at every door. It is what a lift into the calculus's evaluated scope hands its
   # `edges-<l>` attributes (`relation.nix`), so the walk reads the graph's law and never a second
@@ -410,7 +410,7 @@ let
 
   # `dataLaw site at c scopes data` — the data component under the constructor's own law, returned
   # unchanged. The constructor and every reader run THIS and index what it returns (`indexData`),
-  # never a `datumsAt` an element carries (den-hoag-dcvpi), so a forged `datumsAt` is inert and a
+  # never a `datumsAt` an element carries, so a forged `datumsAt` is inert and a
   # forged `data` meets the constructor's refusals at the reading door. `scopes` must already be
   # checked (`strings`). O(|data|) plus O(|scopes|) for the scope index.
   dataLaw =
@@ -544,7 +544,7 @@ let
   # ★ COST: each call restates the graph's index from `data` (`entriesOf g`), O(|scopes| + |data|)
   # PER CALL, because a forged `datumsAt` is a claim and a memo stored in the element would be one
   # too. One call per scope over one graph is therefore quadratic — one datum per scope at 1,000
-  # scopes, 498,611 → 12,513,625 calls (den-hoag-dcvpi). `viewRelation` binds `entriesOf g` once
+  # scopes, 498,611 → 12,513,625 calls. `viewRelation` binds `entriesOf g` once
   # per relation and does not pay this.
   relationEntries =
     args:

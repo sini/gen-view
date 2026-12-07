@@ -72,7 +72,7 @@ in
     # ── THE RAW LAYER ──
     # Each of the five carrier elements is a NAMED CONSTRUCTOR: `edgeLabels`, `dataOrder` and
     # `relations` here, `wellFormed` and `labelOrder` in the resolution calculus that reads them
-    # (gen-scope, den-hoag-gayc D14). The list is the library's own enumeration, so the quantifier
+    # (gen-scope). The list is the library's own enumeration, so the quantifier
     # and the surface move together.
     test-the-five-carrier-elements-are-named-exports = {
       expr = builtins.all constructed v.carrierElements;

@@ -46,7 +46,7 @@
 # ── THE ANTI-DRIFT CONDITION, WHICH IS THE WHOLE DESIGN ──────────────────────────────────────
 # ★★★ THIS FILE CONTAINS NO SHADOWING, NO TRAVERSAL AND NO CANDIDATE ORDERING. Every one of those
 # words belongs to the delegate. The compute is `engine.resolve { … }` — the one resolution calculus
-# (den-hoag-gayc) — and nothing else, so a change at the delegate arrives here as a change in
+# — and nothing else, so a change at the delegate arrives here as a change in
 # BEHAVIOUR rather than as a divergence between two implementations of one mechanism. A later
 # author who "optimizes" a shadowing decision into this file has built a second resolution
 # implementation, and the delegation oracle is what fails then.
@@ -273,7 +273,7 @@ let
     in
     builtins.seq (c.checked marks) (c.at marks);
 
-  # The authority's operator is a gen-scope DOOR (a functor, den-hoag-7gp66 P2), so the reader is
+  # The authority's operator is a gen-scope DOOR (a functor), so the reader is
   # the prelude's functor-aware one: `builtins.isFunction` reads a door as `false` and would refuse
   # the real authority.
   publishesResolve = e: builtins.isAttrs e && e ? resolve && prelude.isFunction e.resolve;
@@ -291,7 +291,7 @@ let
     "transitiveImports"
   ];
 
-  # ★★ THE FLAG PAIR NAMES A PRESET; IT DECIDES NOTHING HERE (den-hoag-gayc design §2, the flag
+  # ★★ THE FLAG PAIR NAMES A PRESET; IT DECIDES NOTHING HERE (the flag
   # table). `transitiveImports` picks the well-formedness (`parent* imports?` or `parent* imports*`),
   # `localShadowsImport` the label order (`neron`'s D < I < P, or I < D < P: `$` ranked strictly
   # between `imports` and `parent` through an empty middle rank). Every value is the authority's

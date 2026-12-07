@@ -1,4 +1,4 @@
-# A TAG-TESTED INTAKE RE-CHECKS THE ELEMENT IT ADMITS (den-hoag-uw098; p79do Q1: a tag is a CLAIM).
+# A TAG-TESTED INTAKE RE-CHECKS THE ELEMENT IT ADMITS (a tag is a CLAIM).
 #
 # Three families of cell, on `testsError` because their subject is a refusal, or a value whose
 # failure mode is a throw the batch asserter behind `checks.default` would crash on rather than

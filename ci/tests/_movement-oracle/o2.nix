@@ -93,7 +93,7 @@ let
   # ── ARM (d), Q1-INDEPENDENT RE-EXPRESSION ──────────────────────────────────────────────────────
   # `union` on a TWO-survivor group folds a non-commutative `combine` in WALK order, an implicit
   # tie-break the papers never sanction; whether that construction answers or refuses is
-  # `den-hoag-nq9p`'s open ruling (Q1), so no cell here may compare against `union`'s own two-survivor
+  # an open ruling (Q1), so no cell here may compare against `union`'s own two-survivor
   # value. `orderedFold`'s order is instead a DECLARED total order, already shipped and exercised on
   # the one-survivor base by `armD_tieSet` above — comparing two `orderedFold` DECLARATIONS against
   # EACH OTHER, never against `union`, exercises the same "a disposition can move the answer without

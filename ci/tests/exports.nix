@@ -118,7 +118,7 @@ let
     };
   };
   # `parent` is the calculus's containment, a function, and `leaf` has two ancestors here, so this
-  # graph's ancestor letter is `up` (den-hoag-gayc U2a lift) and its identity mark is its own.
+  # graph's ancestor letter is `up` and its identity mark is its own.
   tIdentityMark = genScope.labelOrder {
     alphabet = tLabels.letters;
     layers = [ tLabels.letters ];

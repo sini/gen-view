@@ -52,7 +52,7 @@
 # Its input type is `gen-graph.mkDeclaredEdges`'s contracted declared relation, and that relation
 # obtains its guarantee at CONSTRUCTION — `deepSeq`-forced there, so a relation closing back over
 # the evaluation it orders diverges before this library ever reads it — never by materialization.
-# ★ THAT RELATION IS ADR-0008 §3's DECLARED RELATION, and under den-hoag-6s1t (iii) it includes
+# ★ THAT RELATION IS ADR-0008 §3's DECLARED RELATION, and it includes
 # every declared production's CANDIDATE, on or off: a static well-definedness gate
 # over-approximates, as Knuth's circularity test ranges over every production and not over the
 # trees that happen to occur. So it carries edges that resolve OFF, and an order, count or
@@ -342,14 +342,14 @@ let
       ) order
     );
 
-  # ★ GEN-GRAPH'S MARKER IS A CLAIM TOO (p79do Q1). `isDeclaredEdges` tests `_type` alone, so a
+  # ★ GEN-GRAPH'S MARKER IS A CLAIM TOO. `isDeclaredEdges` tests `_type` alone, so a
   # hand-built attrset carrying the marker reaches here without passing `mkDeclaredEdges`. The
   # structure this construct reads — `index`, an attrset from a source's name to the list of its
   # targets, and `dependencies`, a function — is re-checked and refused BY NAME here, the refusal
-  # this library states for its own door (the factoring den-hoag-r25-consumer-side-gen-scope-dgxo9
+  # this library states for its own door (the factoring
   # accepted: gen-graph publishes the type, the consumer states the refusal). `index`'s ELEMENTS
   # are checked where they are read (`missingEndpoints`). A forged `index` of the right shape
-  # indexing other edges is the cooperative-caller residue (den-hoag-8rkc).
+  # indexing other edges is the cooperative-caller residue.
   declaredShape =
     d:
     let
@@ -417,7 +417,7 @@ let
   # `builtins.all` and abort uncatchably; the applied-result check below closes those. A lambda
   # with a SET PATTERN (`{ x }:`, `{ ... }:`, `{ }:`) is decidable at the door (`prelude.patternOf`
   # reads `kind = "set"`), and since `admitsCycle` is applied to a string it is refused there by name
-  # (`destructures`, den-hoag-0gpyq, den-hoag-gtwxg). `den-hoag-g8lo`'s
+  # (`destructures`). The callable-door
   # SHIPPED predicate — its landed state, not the orchestrator's round-4 ruling this header used to
   # quote, which the bead's own record retires as wrong in its specifics — is
   # `isFunction v || (isAttrs v && v ? __functor)`. THIS DOOR IS DELIBERATELY NARROWER, lambda-only:
@@ -457,7 +457,7 @@ let
   # relation too, where the same value was previously admitted in silence.
   #
   # COST. This construct is QUADRATIC in `|nodes|`, and it INHERITS that term rather than
-  # introducing it: `den-hoag-o29j` already prices `gen-graph.condensation` at a documented
+  # introducing it: `gen-graph.condensation` is already priced at a documented
   # O(nodes²), and that is the only quadratic term: `missingEndpoints` looks each endpoint up in
   # `nodeIndex`, an attrset built once, rather than scanning `nodes`. Measured end-to-end on a linear chain (|E| = n−1, best of
   # three, net of an n = 2 baseline of 42 ms): 82 / 314 / 1258 / 5300 ms at n = 400 / 800 / 1600 /

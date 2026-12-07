@@ -10,7 +10,7 @@
 }:
 let
   f = import ../fixture.nix { inherit genView genScope; };
-  # A scope graph lifted into an evaluated scope as `viewRelation` lifts it (den-hoag-gayc U2a), and
+  # A scope graph lifted into an evaluated scope as `viewRelation` lifts it, and
   # the calculus's witnesses over it: what a control reads BENEATH the projection.
   witnessesOf =
     g: wf: from:
@@ -53,7 +53,7 @@ let
       mode = "witnesses";
     } lifted from).answers;
   # the canonical key of a residual admission expression, as the walk records it: the calculus's
-  # own `state` at the start of a walk under that expression (den-hoag-gayc D13), read on a one-scope
+  # own `state` at the start of a walk under that expression, read on a one-scope
   # graph over the fixture's letters, so no key is formed outside the calculus.
   admissionKey =
     e:
@@ -80,7 +80,7 @@ let
   # state — `up*` steps to `up*` — so they share a ⟨node, derivative-state⟩ class and the
   # projection has something to fold.
   # The letter is `up`, not `parent`: `parent` is the calculus's containment, a function, and `d`
-  # has two ancestors here (den-hoag-gayc U2a lift).
+  # has two ancestors here.
   dLabels = v.edgeLabels { letters = [ "up" ]; };
   dRelations = v.relations { names = [ "import" ]; };
   dAdmission = genScope.wellFormed {
@@ -215,7 +215,7 @@ let
   divergentLayered = divergentWith f.order;
 
   # ── THE EQUAL-DEPTH SIBLING PAIR, WITH NOTHING ELSE IN THE GROUP — the structural-authority
-  # spec's O3 arms A and B (den-hoag-fmj7s item 4). `A1` and `A2` are BOTH one hop from `origin`,
+  # spec's O3 arms A and B. `A1` and `A2` are BOTH one hop from `origin`,
   # on DIFFERENT labels, and neither is a prefix of the other — unlike `divergentGraph` above
   # (`A` at length 1, `D` at length 2) and unlike the base fixture's own `inc`/`mid` pair (which
   # always competes against `root`, a longer extension of `mid`'s own path). Those two fixtures
@@ -591,7 +591,7 @@ let
       orderMark = f.identityMark;
     };
 
-  # ── THE DECIDING PATH: A RECORDED DROP IS ONE THE DECLARATION LICENSES (den-hoag-behm0) ──
+  # ── THE DECIDING PATH: A RECORDED DROP IS ONE THE DECLARATION LICENSES ──
   #
   # `dedups.byDatum` declares "structural equality on the datum itself" and `dedups.byKey` "a
   # domain where two structurally distinct datums are the same thing"; in both, SAME is Nix `==`.
@@ -634,7 +634,7 @@ let
     (coercionDatum "mid" [ "b" ])
   ];
 
-  # ── FUNCTION-BEARING DATA (den-hoag-eunp3) — a NixOS module is a function ──
+  # ── FUNCTION-BEARING DATA — a NixOS module is a function ──
   # `sharedModule` is ONE binding, so `[ sharedModule ] == [ sharedModule ]` is TRUE (Nix compares
   # list elements by pointer first); two literals of the same text are two closures and Nix `==`
   # calls them unequal. Both are Nix's `==`, which is the relation `dedups.byDatum` declares.
@@ -744,7 +744,7 @@ let
   byKeyWith = keyOf: coercionRun (v.dedups.byKey { inherit keyOf; }) distinctData;
 
   # ══════════════════════════════════════════════════════════════════════════════════════════
-  # ── §1.2's DIAMOND, AND ITS FAMILY — AUTHORSHIP-VISIBILITY (den-hoag-2vzn) ──
+  # ── §1.2's DIAMOND, AND ITS FAMILY — AUTHORSHIP-VISIBILITY ──
   #
   # `top` is reached from `leaf` by two paths whose residual derivative states differ:
   #   leaf -parent-> a -include-> top     (state after: the "started on parent" residual)
@@ -898,7 +898,7 @@ let
     "q"
   ];
   # Each producer one `include` hop from `leaf`: `parent` is the calculus's containment, a function,
-  # so two targets of one scope cannot ride it (den-hoag-gayc U2a lift).
+  # so two targets of one scope cannot ride it.
   pqEdges = {
     parent = _: [ ];
     include =
@@ -971,7 +971,7 @@ let
   # that is IDENTICAL across all three (6a refuses before step 7's tieSet dispatch is ever reached).
   throws = expr: !(builtins.tryEval (builtins.deepSeq expr expr)).success;
 
-  # ── THE ORDER FIXTURE: WALK ORDER, BUCKET ORDER AND KEEP-LAST ALL DISAGREE (den-hoag-qj233) ──
+  # ── THE ORDER FIXTURE: WALK ORDER, BUCKET ORDER AND KEEP-LAST ALL DISAGREE ──
   # One scope, one entry per element of `entries`, a flat order, `union`. Each entry has its OWN
   # competition key (`k`), so competition groups are singletons and emerge in walk order, and a
   # DEDUP key `d` read by `byKey`. Step 8 buckets by `toJSON d`; with `d` walked z a z a the
@@ -1255,7 +1255,7 @@ in
       };
     };
 
-    # ── THE EQUAL-DEPTH SIBLING CASE (den-hoag-fmj7s item 4; spec §3 O3) ──
+    # ── THE EQUAL-DEPTH SIBLING CASE (spec §3 O3) ──
     # `A1` and `A2` are both one hop from `origin`, on different labels, and NOTHING ELSE is in the
     # competition — unlike the cell above, whose `shadowed` set is confounded by `root` (a longer
     # extension of `mid`'s own path, always shadowed regardless of order) and unlike
@@ -1483,7 +1483,7 @@ in
       };
     };
 
-    # ── STEP 8's ORDERS, PINNED (den-hoag-qj233) ──
+    # ── STEP 8's ORDERS, PINNED ──
     # Step 8 buckets survivors by address, so the order of `kept` and of `dropped` and the identity
     # of the survivor are properties the construction must RESTORE, not ones it inherits. On the
     # z a z a fixture walk order, bucket order and keep-last all disagree.
@@ -1592,7 +1592,7 @@ in
     };
 
     # ══════════════════════════════════════════════════════════════════════════════════════
-    # ── THE DEDUP DECIDES ON THE DECLARED RELATION, NEVER ON THE ENCODING (den-hoag-behm0) ──
+    # ── THE DEDUP DECIDES ON THE DECLARED RELATION, NEVER ON THE ENCODING ──
     #
     # The cells above establish that every drop is a RECORD. These establish that the record is
     # TRUE: a `dropped` entry asserts a duplicate, and under an encoding-decided dedup it could
@@ -1722,7 +1722,7 @@ in
     };
 
     # ══════════════════════════════════════════════════════════════════════════════════════
-    # ── A FUNCTION-BEARING DATUM IS DEDUPED BY `==`, NEVER ABORTED ON (den-hoag-eunp3) ──
+    # ── A FUNCTION-BEARING DATUM IS DEDUPED BY `==`, NEVER ABORTED ON ──
     #
     # The bucket address was `toJSON`, which aborts on a lambda where `tryEval` cannot hold it. A
     # lambda gets no identity in the address — one constant tag — and `==` still decides.
@@ -1989,7 +1989,7 @@ in
     };
 
     # ── THE LIFT: THE CALCULUS OVER THE LIFTED SCOPE WALKS THE AUTHORED EDGES ──
-    # (den-hoag-gayc U2a, U2f.) The outbound walk is the calculus's `witnesses` over the graph lifted
+    # The outbound walk is the calculus's `witnesses` over the graph lifted
     # into an evaluated scope; the reference is the reach the fixture's edges author from the same
     # root under the same admission, read where a datum sits. ★ CONTROL: the same graph with its one
     # `include` edge planted away answers differently, so the reference is a verdict, not a dead arm.
@@ -2122,7 +2122,7 @@ in
     };
 
     # Inbound from `leaf` the walk never stands on `root`, so it never considers `mid`'s authored
-    # edge into it, and reports nothing (den-hoag-gayc U2e): the diagnostic names what the walk
+    # edge into it, and reports nothing: the diagnostic names what the walk
     # considered, as outbound's has since U2a. Armed by the walk from `root`, which lists it.
     test-inbound-withheld-is-walk-scoped = {
       expr = {
@@ -2136,7 +2136,7 @@ in
     };
 
     # `parent` is containment, a function, and the lift serves both arms: a scope with two
-    # `parent` targets is refused inbound as outbound (den-hoag-gayc U2e). Armed by the one-target
+    # `parent` targets is refused inbound as outbound. Armed by the one-target
     # chain, which answers inbound.
     test-inbound-refuses-a-scope-with-two-parent-targets = {
       expr = {
@@ -2359,7 +2359,7 @@ in
       };
     };
 
-    # ★ AND NEVER THE LABEL WORD (den-hoag-vvu9r). `s·i·x` and `s·i·y·i·z` share the label `i` and
+    # ★ AND NEVER THE LABEL WORD. `s·i·x` and `s·i·y·i·z` share the label `i` and
     # part at the scope, so van Antwerpen 2018 Fig. 1's `<p` leaves them unordered: both survive,
     # where a node keyed by the label prefix has `i·$` shadow `i·i·$` (visible `[ "x" ]`, shadowed
     # `[ "z" ]`). The rank-tie cell above is the control: one label per scope, unmoved.
@@ -2413,7 +2413,7 @@ in
       };
     };
 
-    # ══ AUTHORSHIP-VISIBILITY (den-hoag-2vzn) — §3's oracles ══
+    # ══ AUTHORSHIP-VISIBILITY — §3's oracles ══
 
     # ★★★ O0 — THE PRECONDITION EVERY DIAMOND ORACLE BELOW DEPENDS ON. Three declarations, one
     # graph, differing in EXACTLY the field each masker owns. The two masked arms read the SAME

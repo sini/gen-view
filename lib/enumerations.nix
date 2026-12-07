@@ -111,10 +111,10 @@ let
     #
     # **Why a declaration and not a bound was the original choice, recorded because the reason
     # is not the one a reader reconstructs.** Undecidability alone equally licenses a bound,
-    # and a bound that CLAMPS fails silently (`den-hoag-dtfn`). Declaration was chosen because
+    # and a bound that CLAMPS fails silently. Declaration was chosen because
     # the failure it produces — divergence — cannot hide. gen-scope's construction shows the
     # third option: a declared bound that is CHECKED and REFUTED loudly. Whether this surface
-    # should take it is `den-hoag-uxnf`'s question, and it is open.
+    # should take it is an open question.
     #
     # ANCHOR: R10.1-RIDER-ACC-VALUE-DOMAIN
     setUnion =
@@ -128,7 +128,7 @@ let
         setUnionOf a.acc;
   };
 
-  # ★ THE UNION CARRIES A STRING'S TWINS' CONTEXTS (den-hoag-kunjm F2, the quotient rule's string
+  # ★ THE UNION CARRIES A STRING'S TWINS' CONTEXTS (the quotient rule's string
   # half): `==` is blind to string context, so a string element collapsed with `==`-equal twins
   # carries the union of their contexts, which is Nix's own concatenation. Context union is
   # associative and commutative and `unique` keeps first-occurrence order, so every bracketing the
@@ -139,8 +139,8 @@ let
   # element as it stood and drops a twin's context silently, as before the rule. Reading a
   # non-string element's edges is a walk of datum content, which is not total here (a pointer-shared
   # cyclic element overflows the stack uncatchably, a lazily-throwing attribute is forced), and a
-  # bound on that walk would refuse deep valid input (ADR-0032). Pending an owner reading;
-  # den-hoag-gkrtw retires it.
+  # bound on that walk would refuse deep valid input (ADR-0032). Pending an owner reading.
+  #
   #
   # ★ A NON-STRING ELEMENT IS EMITTED AS THE VALUE `unique` RETURNED, NEVER REBUILT. Nix `==` takes
   # its pointer-identity shortcut only on the same value: a `map` that rebuilds every element hands
@@ -180,22 +180,22 @@ let
     at = "";
   };
 
-  # ── THE QUOTIENT RULE (den-hoag-kunjm) ──────────────────────────────────────────────────────
+  # ── THE QUOTIENT RULE ──────────────────────────────────────────────────────
   # A collapse of data equal under `==` but differing in string context identifies nodes, and a
   # quotient keeps the incident edges it can read: the kept datum carries the UNION of its twins'
   # dependency edges where it can carry them, and a collapse that would visibly lose one is refused.
   # Both `==`-collapsing sites, step 8's dedup and the set union above, route through `absorb`; the
   # union reaches it with string twins only. The stated boundaries (README, "Dedup and string
-  # context") are where an edge is dropped silently. den-hoag-gkrtw replaces this with the general
+  # context") are where an edge is dropped silently. Carrying every datum's edges replaces this with the general
   # quotient, and its refusals and boundaries retire.
 
-  # `absorb` is gen-prelude's (den-hoag-izo7a): the rule's one home, beside every other member that
+  # `absorb` is gen-prelude's: the rule's one home, beside every other member that
   # collapses under `==`. Each site here passes its FULL door name, which the refusal throws verbatim.
   inherit (prelude) absorb;
 
   # `combineOf combine` — the combine record its checked `arm` decides, read from the whitelist
   # table. `op`, `unit`, `associative` and `setSemilattice` are the ARM's, so every reader runs
-  # THIS and never reads them off the element (den-hoag-6vsvx): a forged one is inert and the
+  # THIS and never reads them off the element: a forged one is inert and the
   # enforced whitelist cannot be bypassed by an `op` riding a whitelisted tag. `acc` is the
   # caller's declaration about the value domain, which no arm decides, so it is carried as given.
   # The arm is intake's to check (`elements.nix` shape `combine`). O(1).

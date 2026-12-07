@@ -81,7 +81,7 @@ let
     args:
     let
       a = fields "viewDefinition" required args;
-      # E and < are gen-scope's `wellFormed` and `labelOrder` values (den-hoag-gayc D14).
+      # E and < are gen-scope's `wellFormed` and `labelOrder` values.
       admission = elementOf "viewDefinition" "admission" "wellFormed" a.admission;
       order = elementOf "viewDefinition" "order" "labelOrder" a.order;
       channel = elementOf "viewDefinition" "channel" "dataOrder" a.channel;
@@ -92,7 +92,7 @@ let
       # whitelist" all reduce to one question the tag answers, asked at construction.
       tieSet = elementOf "viewDefinition" "tieSet" "tieSet" a.tieSet;
       combine = elementOf "viewDefinition" "combine" "combine" a.combine;
-      # The arm's own record, restated from the checked arm (den-hoag-6vsvx).
+      # The arm's own record, restated from the checked arm.
       arm = enums.combineOf combine;
       dedup = elementOf "viewDefinition" "dedup" "dedup" a.dedup;
     in

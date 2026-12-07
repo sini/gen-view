@@ -1,4 +1,4 @@
-# HEAD POSITIONS AND THE JOINED TRACE — ADR-0029's four-tier cases (den-hoag-zakjg, spec §6(iii) and
+# HEAD POSITIONS AND THE JOINED TRACE — ADR-0029's four-tier cases (spec §6(iii) and
 # §6(iv)), the values half. The refusals — a tail-placed head, a rank tie, a head letter the
 # structure also steps, and each `innerOf` failure mode — are in `ci/tests-error.nix`, because their
 # subject is a message.

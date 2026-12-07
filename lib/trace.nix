@@ -60,8 +60,8 @@ let
   # without passing `traceEntryOf`, so it is owed the refusals `traceEntryOf` would have given it:
   # `+` aborts past `tryEval` on a value it cannot coerce, and silently coerces an
   # `outPath`/`__toString` set to its string. A sort key must be INJECTIVE on what it orders, and a
-  # key built from a coerced value is not, so the entry is REFUSED BY NAME rather than keyed
-  # (`den-hoag-g1qy0`). `kind` is optional; the target, the path and the source are checked by the
+  # key built from a coerced value is not, so the entry is REFUSED BY NAME rather than keyed.
+  # `kind` is optional; the target, the path and the source are checked by the
   # keys that read them (`targetKey`, `pathKey`, `sourceKey`).
   sortEntry =
     e:
@@ -180,7 +180,7 @@ let
 
   # DISPLAY RENDERING — strings are derived HERE and nothing consumes them programmatically.
   #
-  # ★ DISCLOSED BY TYPE, NEVER COERCED (`den-hoag-g1qy0`). `renderEntry` is published over any
+  # ★ DISCLOSED BY TYPE, NEVER COERCED. `renderEntry` is published over any
   # entry, and a hand-built one may carry anything in any field. Each leaf is dispatched on
   # `builtins.typeOf`: a string, a number and a path render as values, and every other type renders
   # as its marker (`‹set›`, `‹lambda›`, `‹list›`, `‹bool›`, `‹null›`), as does a record or list
