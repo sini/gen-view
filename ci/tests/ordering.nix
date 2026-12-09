@@ -65,7 +65,7 @@ let
   # the gate's refusal and the evaluator's success are two answers about one substrate, not two.
   wdsRoots = genScope.mkRoots {
     kinds = genScope.mkKinds [ (genScope.mkKind { } "host") ];
-    parentGraph = genScope.edge {
+    parentGraph = genScope.graph.edge {
       from = "child";
       to = "parent";
     };

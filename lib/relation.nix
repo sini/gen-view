@@ -257,9 +257,9 @@ let
             engine.mkRoots {
               parentGraph =
                 if elem parentLetter letters then
-                  engine.overlay (engine.vertices scopes) (engine.edges parentEdges)
+                  engine.graph.overlay (engine.graph.nodes scopes) (engine.graph.edges parentEdges)
                 else
-                  engine.vertices scopes;
+                  engine.graph.nodes scopes;
             }
           );
       outbound = engine.resolve {

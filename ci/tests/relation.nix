@@ -33,8 +33,8 @@ let
           )
           (
             genScope.mkRoots {
-              parentGraph = genScope.overlay (genScope.vertices g.scopes) (
-                genScope.edges (
+              parentGraph = genScope.graph.overlay (genScope.graph.nodes g.scopes) (
+                genScope.graph.edges (
                   builtins.concatMap (
                     s:
                     map (t: {

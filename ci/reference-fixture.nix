@@ -59,10 +59,10 @@ let
       )
       (
         s.mkRoots {
-          importGraph = s.overlays (
+          importGraph = s.graph.overlays (
             map (
               e:
-              s.edge {
+              s.graph.edge {
                 from = e.from;
                 to = e.to;
               }
