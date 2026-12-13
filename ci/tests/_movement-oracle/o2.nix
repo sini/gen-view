@@ -20,9 +20,10 @@
 # singleton `{ relation }` and changing the domain is changing `relation`. The mapping is recorded
 # here because it is a re-expression and not an identity.
 #
-# ★ THE HASH HALF IS gen-view's OWN `hashTrace`. AC-7 ran this arm through a map into the frozen edge
-# record; spec §9.5 re-scoped that instrument to topology evidence and ADR-0010 §3 retired its
-# library, so the fingerprint read here is the destination's — the one the oracle cluster moved to.
+# ★ THE IMAGE HALF IS gen-view's OWN `trace`, compared by its canonical JSON. AC-7 ran this arm
+# through a map into the frozen edge record; spec §9.5 re-scoped that instrument to topology evidence
+# and ADR-0010 §3 retired its library, so the image read here is the destination's — the one the
+# oracle cluster moved to.
 {
   genView,
   genScope,
@@ -39,10 +40,10 @@ let
     value = null;
   };
 
-  hashOf = relation: v.hashTrace { inherit relation placement; };
+  imageOf = relation: builtins.toJSON (v.trace { inherit relation placement; });
   answerOf = relation: relation.value;
   shapeOf = relation: {
-    hash = hashOf relation;
+    image = imageOf relation;
     answer = answerOf relation;
     contributions = builtins.map (c: {
       inherit (c)
@@ -97,7 +98,7 @@ let
   # value. `orderedFold`'s order is instead a DECLARED total order, already shipped and exercised on
   # the one-survivor base by `armD_tieSet` above — comparing two `orderedFold` DECLARATIONS against
   # EACH OTHER, never against `union`, exercises the same "a disposition can move the answer without
-  # moving the hash" property with no dependency on Q1's verdict.
+  # moving the image" property with no dependency on Q1's verdict.
   #
   # Both declarations sit on the FLAT-ORDER base, whose surviving group has TWO members (so a
   # disposition has something to reorder), and both use `orderedFold`, differing only in the
@@ -130,7 +131,7 @@ let
   };
 
   # ── THE PERMUTATION CONTROL ─────────────────────────────────────────────────────────────────
-  # A PURE PERMUTATION OF DECLARATION ORDER must leave `hashTrace` BYTE-EQUAL. Three presentation
+  # A PURE PERMUTATION OF DECLARATION ORDER must leave the trace image BYTE-EQUAL. Three presentation
   # axes are permuted at once, none of them semantic:
   #   · the `data` component's list order (the same triples, written in reverse)
   #   · the `scopes` list order
@@ -169,7 +170,7 @@ let
   scopePermutationIsReal = f.scopes != reverse f.scopes;
 
   # ── THE SECOND HALF OF THE PAIR ─────────────────────────────────────────────────────────────
-  # R§9.2 defines the acceptance oracle as the PAIR ⟨`hashTrace` over the mapped topology, the
+  # R§9.2 defines the acceptance oracle as the PAIR ⟨the trace image of the mapped topology, the
   # MATERIALIZED CHANNEL VALUE⟩. The arms above measure sensitivity of the FIRST half only; this
   # measures the second on the SAME topology pairs, so each arm reports both.
   #
@@ -229,9 +230,9 @@ let
   };
 
   control = {
-    baseHash = hashOf base;
-    permutedHash = hashOf permuted;
-    byteEqual = hashOf base == hashOf permuted;
+    baseImage = imageOf base;
+    permutedImage = imageOf permuted;
+    byteEqual = imageOf base == imageOf permuted;
     inherit permutationIsReal scopePermutationIsReal;
     baseAnswer = base.value;
     permutedAnswer = permuted.value;
@@ -241,7 +242,7 @@ let
     valueComparison = valueCompare base.value permuted.value;
   };
 
-  # The value half, arm by arm, against the same base the hash column uses.
+  # The value half, arm by arm, against the same base the image column uses.
   valueVerdict = builtins.mapAttrs (_: r: valueCompare base.value r.value) valuePairs;
 
   valueControls = {
@@ -255,7 +256,7 @@ let
   };
 
   # The Q1-independent re-run's value half — the pair's two halves read on the SAME two-arm
-  # comparison the hash half above uses, never against `union`'s two-survivor value.
+  # comparison the image half above uses, never against `union`'s two-survivor value.
   tieSetRerunValues = {
     orderedFoldWalkOrder_vs_reversed = valueCompare flatOrderedFoldWalkOrder.value flatOrderedFoldReversed.value;
   };
@@ -271,7 +272,7 @@ in
     tieSetRerunValues
     ;
   verdict = builtins.mapAttrs (_: a: {
-    inherit (a) hash answer;
-    differsFromBase = a.hash != arms.base.hash;
+    inherit (a) image answer;
+    differsFromBase = a.image != arms.base.image;
   }) arms;
 }

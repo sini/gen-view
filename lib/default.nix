@@ -237,7 +237,6 @@ in
     renderTrace
     renderEntry
     edgeSortKey
-    hashTrace
     joinedTrace
     ;
 

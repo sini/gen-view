@@ -40,7 +40,6 @@ in
         "directions"
         "edgeLabels"
         "edgeSortKey"
-        "hashTrace"
         "headPositions"
         "joinedTrace"
         "neededBy"

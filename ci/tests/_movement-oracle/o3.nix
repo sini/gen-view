@@ -5,7 +5,7 @@
 # proves nothing — byte-equal traces from two runs that were secretly the same run is a measurement
 # of nothing at all.
 #
-# ★ THE TRACE IS gen-view's OWN `trace`/`hashTrace` — the instrument the content-blindness property
+# ★ THE TRACE IS gen-view's OWN `trace` and its canonical image — the instrument the content-blindness property
 # is a property of at the destination (spec §9.5: O3 is substrate-internal).
 {
   genView,
@@ -22,7 +22,7 @@ let
     name = "settings";
     value = null;
   };
-  hashOf = relation: v.hashTrace { inherit relation placement; };
+  imageOf = relation: builtins.toJSON (v.trace { inherit relation placement; });
   traceOf = relation: v.trace { inherit relation placement; };
 
   # ── THE PAIR ────────────────────────────────────────────────────────────────────────────────
@@ -69,7 +69,7 @@ let
   # ── A SECOND, HARDER PAIR — the datum is a THUNK that would throw if forced ──────────────────
   # `traceEntryOf` excludes every content thunk by construction, and the map refuses the datum by
   # name, so a trace must be takeable of a result whose content has NOT been forced. If any part of
-  # the path from movement result to `hashTrace` touched the datum, this arm would throw.
+  # the path from movement result to the trace image touched the datum, this arm would throw.
   unforceableGraph = v.scopeGraph {
     inherit (f) carrier scopes edges;
     data = f.authored {
@@ -94,16 +94,16 @@ let
     };
   };
   unforceable = f.mkRelation { graph = unforceableGraph; };
-  unforceableHash = builtins.tryEval (hashOf unforceable);
+  unforceableImage = builtins.tryEval (imageOf unforceable);
 
   # ★ THE UNFORCEABLE ARM'S OWN CONTROL: forcing the ANSWER of the same run must throw, or the
   # thunk was never a thunk and the arm proved nothing.
   unforceableAnswer = builtins.tryEval (builtins.deepSeq unforceable.value unforceable.value);
 in
 {
-  hashOne = hashOf runOne;
-  hashTwo = hashOf runTwo;
-  byteEqual = hashOf runOne == hashOf runTwo;
+  imageOne = imageOf runOne;
+  imageTwo = imageOf runTwo;
+  byteEqual = imageOf runOne == imageOf runTwo;
   traceOne = traceOf runOne;
 
   # THE CONTROL — the two runs must differ in what they answered.
@@ -133,8 +133,8 @@ in
   };
 
   unforced = {
-    hashSucceeded = unforceableHash.success;
-    hash = if unforceableHash.success then unforceableHash.value else null;
+    imageSucceeded = unforceableImage.success;
+    image = if unforceableImage.success then unforceableImage.value else null;
     # the control: the same run's ANSWER must throw
     answerSucceeded = unforceableAnswer.success;
   };
@@ -149,9 +149,9 @@ in
       c = corpus;
     in
     {
-      hashA = hashOf c.arms.A.result;
-      hashE = hashOf c.arms.E.result;
-      byteEqual = hashOf c.arms.A.result == hashOf c.arms.E.result;
+      imageA = imageOf c.arms.A.result;
+      imageE = imageOf c.arms.E.result;
+      byteEqual = imageOf c.arms.A.result == imageOf c.arms.E.result;
       answerA = c.arms.A.result.value;
       answerE = c.arms.E.result.value;
       answersDiffer = c.arms.A.result.value != c.arms.E.result.value;

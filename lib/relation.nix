@@ -286,7 +286,7 @@ let
       answers = (if inbound then inboundRec else outbound).answers;
 
       # The distance rule's declared contract is `{ distance; from; label; to; } → int`
-      # (`viewDefinition`), and step 4's `<`, `trace`'s order and `hashTrace` all read what it
+      # (`viewDefinition`), and step 4's `<`, `trace`'s order and its canonical image all read what it
       # returns. A non-int is refused by name where it enters, so those comparators never see an
       # operand outside their domain; the check is a thunk in the fold and fires only where the
       # distance is read. A string used to be accepted and compared lexicographically ("10" < "9").

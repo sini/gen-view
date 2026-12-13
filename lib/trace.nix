@@ -1,7 +1,7 @@
-# THE ORACLE CLUSTER — the structured trace, its sort key, the rendering, and the trace's
-# structural fingerprint.
+# THE ORACLE CLUSTER — the structured trace, its sort key and the rendering. Two topologies are
+# compared by the trace's canonical JSON image; nothing here mints a digest of it.
 #
-# ★★ WHY THIS CLUSTER IS BUILT HERE BEFORE ANYTHING RETIRES. These six constructs are THE
+# ★★ WHY THIS CLUSTER IS BUILT HERE BEFORE ANYTHING RETIRES. These five constructs are THE
 # INSTRUMENT THAT VALIDATES THE SPEC THAT RETIRES THEM. A plan that retired them alongside the
 # rest would remove its own oracle, so they must be EXPRESSIBLE HERE FIRST — and the ordering is
 # not a courtesy: the key below is built on the PATH and the MODE, which are placement components,
@@ -142,6 +142,15 @@ let
   # Primary key: the sort key. Secondary: the canonical JSON of the entry itself, so the
   # trace is a pure function of the SET even where two contributions share a sort key but differ in
   # identity; only genuinely identical entries collapse to an order-irrelevant tie.
+  #
+  # ★ TWO TOPOLOGIES ARE COMPARED BY THEIR CANONICAL TRACE IMAGES, `builtins.toJSON (trace args)`,
+  # and never by their sort keys. The key is a PROJECTION of the entry: it carries neither the
+  # witness distance nor the word, so two structurally distinct entries (one contribution reached
+  # at distance 1 and at distance 3) render one key. Canonical JSON carries every component under
+  # its own name, so entries that collide on the key still separate in the image. The image is
+  # content-independent because an entry carries identities and never a datum, and it is
+  # permutation-invariant because `trace` is a function of the entry SET. This library mints no
+  # digest of it: an identity is `gen-identity`'s (ADR-0034).
   trace =
     args:
     let
@@ -272,26 +281,6 @@ let
     else
       refuse "renderTrace" "field 'entries' is ${renderValue entries}; it must be a list of trace entries, as `trace` returns";
 
-  # `hashTrace { relation; placement; }` — the topology's structural fingerprint: `sha256` over the
-  # canonical JSON of the trace. Content-independent, because the trace it hashes is: an entry
-  # carries identities and never a datum, so two runs differing only in what their channels resolved
-  # to fingerprint alike, and that is a limit of the instrument rather than a defect in it.
-  #
-  # ★★ THE PREIMAGE ARGUMENT IS WHY THE HASH IS TAKEN OVER THE TRACE AND NEVER OVER THE SORT KEY.
-  # The key above is a PROJECTION of the entry: it carries neither the witness distance nor the
-  # word, so two structurally distinct entries — one contribution reached at distance 1 and at
-  # distance 3 — render one key. The key is therefore not preimage-injective, and a fingerprint
-  # built on it would mint one value for that pair. (Its components no longer shift into one
-  # another: each is the JSON of its name tuple.) The trace encoding has no such route: canonical
-  # JSON carries every component under its own name, so entries that collide on the key still
-  # separate here. The key's collision degrades `trace`'s PRIMARY order to a tie and the
-  # canonical-JSON secondary resolves it — which is what the secondary is for.
-  #
-  # ★ PERMUTATION INVARIANCE IS INHERITED, NOT RESTATED. `trace` is a function of the entry SET, so
-  # two presentations of one set reach `toJSON` byte-equal and there is nothing left here to make
-  # order-independent.
-  hashTrace = args: builtins.hashString "sha256" (builtins.toJSON (trace args));
-
   # `joinedTrace { relation; placement; positions; innerOf; }` — the trace of a relation materialized
   # over `headPositions`, each entry joined to the record its contributor's OWN evaluation keeps.
   #
@@ -412,7 +401,6 @@ in
     trace
     renderEntry
     renderTrace
-    hashTrace
     joinedTrace
     ;
 }

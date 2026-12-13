@@ -4,7 +4,7 @@
 # AC-7 ran these on 2026-08-20 against the frozen edge instrument (spec §9.5 records the verdict).
 # They live here as the meter for `viewRelation` and `tieSets`: O2's permutation invariance and O3's
 # content blindness are the halves spec §9.5 keeps "with full theory backing", and both are
-# properties of the destination's `trace`/`hashTrace`, so that is what they read.
+# properties of the destination's `trace` and its canonical image, so that is what they read.
 #
 # ★ NOT HERE, EACH WITH ITS REASON.
 #   · O1, the totality of the map into the edge record, and the two sitting questions measured
@@ -12,7 +12,7 @@
 #     and §9.5 ruled both questions (kind = relation ratified; the single-placement bound accepted).
 #   · Arm (d) on a TWO-survivor base under `union`: with a non-commutative combine its value is walk
 #     order, and whether that construction answers or refuses is an open ruling (Q1).
-#     Arm (d)'s ONE-survivor reading stays below (`test-o2-d-different-tieSet-does-NOT-move-the-hash`),
+#     Arm (d)'s ONE-survivor reading stays below (`test-o2-d-different-tieSet-does-NOT-move-the-image`),
 #     where no disposition can reorder anything. The two-survivor axis IS read below too, but by
 #     comparing `orderedFold` against `orderedFold` — never against `union` — which carries no
 #     dependency on Q1's verdict. LEFT OUT: the third
@@ -36,30 +36,30 @@ in
   flake.tests.movement-oracle = {
 
     # ── O2 — SENSITIVITY ────────────────────────────────────────────────────────────────────────
-    test-o2-a-changed-WFL-moves-the-hash = {
+    test-o2-a-changed-WFL-moves-the-image = {
       expr = o2.verdict.a_changed_WFL.differsFromBase;
       expected = true;
     };
 
-    test-o2-b-changed-admission-domain-moves-the-hash = {
+    test-o2-b-changed-admission-domain-moves-the-image = {
       expr = o2.verdict.b_changed_admission_domain.differsFromBase;
       expected = true;
     };
 
-    test-o2-c-different-competition-key-moves-the-hash = {
+    test-o2-c-different-competition-key-moves-the-image = {
       expr = o2.verdict.c_different_competition_key.differsFromBase;
       expected = true;
     };
 
-    test-o2-e-boundary-mark-added-moves-the-hash = {
+    test-o2-e-boundary-mark-added-moves-the-image = {
       expr = o2.verdict.e_boundary_mark_added.differsFromBase;
       expected = true;
     };
 
     # ★ THE INSTRUMENT'S DECLARED LIMIT, NOT A MISS (spec §9.5 restates arm (d) against the pair):
     # `trace` is a function of the entry SET and a disposition never changes the surviving set, so
-    # this axis cannot move the fingerprint without breaking the permutation control below.
-    test-o2-d-different-tieSet-does-NOT-move-the-hash = {
+    # this axis cannot move the image without breaking the permutation control below.
+    test-o2-d-different-tieSet-does-NOT-move-the-image = {
       expr = o2.verdict.d_different_tieSet.differsFromBase;
       expected = false;
     };
@@ -68,22 +68,22 @@ in
     # Two `orderedFold` DECLARATIONS, never `orderedFold` against `union`: the flat-order base's
     # two-member surviving group is disposed by a declared order that names the scopes in the
     # WALK's own order, and again by one that reverses the first two. `trace` is a function of the
-    # entry SET (as above), so the disposition still cannot move the fingerprint; `combine`
+    # entry SET (as above), so the disposition still cannot move the image; `combine`
     # (`listAppend`) is order-sensitive, so it still moves the answer.
-    test-o2-d-mechanism-orderedFold-order-moves-the-answer-not-the-hash = {
+    test-o2-d-mechanism-orderedFold-order-moves-the-answer-not-the-image = {
       expr = {
         answersDiffer =
           o2.tieSetRerun.flat_orderedFold_walkOrder.answer != o2.tieSetRerun.flat_orderedFold_reversed.answer;
-        hashesEqual =
-          o2.tieSetRerun.flat_orderedFold_walkOrder.hash == o2.tieSetRerun.flat_orderedFold_reversed.hash;
+        imagesEqual =
+          o2.tieSetRerun.flat_orderedFold_walkOrder.image == o2.tieSetRerun.flat_orderedFold_reversed.image;
       };
       expected = {
         answersDiffer = true;
-        hashesEqual = true;
+        imagesEqual = true;
       };
     };
 
-    test-control-o2-a-pure-permutation-leaves-the-hash-byte-equal = {
+    test-control-o2-a-pure-permutation-leaves-the-image-byte-equal = {
       expr = o2.control.byteEqual;
       expected = true;
     };
@@ -101,7 +101,7 @@ in
     };
 
     # ── O2, THE SECOND HALF OF THE PAIR — the MATERIALIZED CHANNEL VALUE ────────────────────────
-    # R§9.2's acceptance oracle is ⟨`hashTrace` over the mapped topology, the materialized channel
+    # R§9.2's acceptance oracle is ⟨the trace image of the mapped topology, the materialized channel
     # value⟩. The cells above measure the FIRST half's sensitivity; these measure the SECOND on the
     # SAME topology pairs, so every arm reports both.
     test-o2-value-half-abce-all-differ = {
@@ -126,16 +126,16 @@ in
     };
 
     # The value half of the Q1-independent re-run: the SAME `orderedFold`-vs-`orderedFold` pair the
-    # mechanism cell above reads, showing the value half catches the axis the hash half is blind to.
-    test-o2-value-half-catches-the-orderedFold-order-axis-the-hash-cannot = {
+    # mechanism cell above reads, showing the value half catches the axis the image half is blind to.
+    test-o2-value-half-catches-the-orderedFold-order-axis-the-image-cannot = {
       expr = {
         value = o2.tieSetRerunValues.orderedFoldWalkOrder_vs_reversed;
-        hashEqual =
-          o2.tieSetRerun.flat_orderedFold_walkOrder.hash == o2.tieSetRerun.flat_orderedFold_reversed.hash;
+        imageEqual =
+          o2.tieSetRerun.flat_orderedFold_walkOrder.image == o2.tieSetRerun.flat_orderedFold_reversed.image;
       };
       expected = {
         value = "differs";
-        hashEqual = true;
+        imageEqual = true;
       };
     };
 
@@ -174,10 +174,10 @@ in
 
     test-o3-the-trace-does-not-force-the-datum = {
       expr = {
-        inherit (o3.unforced) hashSucceeded;
+        inherit (o3.unforced) imageSucceeded;
       };
       expected = {
-        hashSucceeded = true;
+        imageSucceeded = true;
       };
     };
 
@@ -186,7 +186,7 @@ in
       expected = false;
     };
 
-    test-o3-v1-arms-A-and-E-hash-alike-and-answer-differently = {
+    test-o3-v1-arms-A-and-E-image-alike-and-answer-differently = {
       expr = {
         inherit (o3.armsAE) byteEqual answersDiffer;
       };
@@ -205,11 +205,11 @@ in
 
     test-94-destination-the-oracle-still-separates = {
       expr = {
-        inherit (o94.destination) entriesSeparate hashesSeparate;
+        inherit (o94.destination) entriesSeparate imagesSeparate;
       };
       expected = {
         entriesSeparate = true;
-        hashesSeparate = true;
+        imagesSeparate = true;
       };
     };
 

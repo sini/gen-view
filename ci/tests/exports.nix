@@ -21,9 +21,9 @@
 # ★ AND THE ORACLE CLUSTER RETIRES LAST. `trace`, `renderTrace`, `renderEntry`, `traceEntryOf` and
 # `edgeSortKey` are the instrument that validates the spec that retires them, so they must be
 # expressible HERE before they retire THERE — any plan retiring them alongside the rest removes its
-# own oracle. The cluster's SIXTH construct, `hashTrace`, is not one of the sixteen — the export map
-# does not name it — so it is measured at the foot of this file on its own property rather than
-# joining a roster that is about the map.
+# own oracle. The trace's canonical image, `builtins.toJSON (trace args)`, is how two topologies are
+# compared, and it is not one of the sixteen — the export map does not name it — so it is measured at
+# the foot of this file on its own property rather than joining a roster that is about the map.
 { genView, genScope, ... }:
 let
   f = import ../fixture.nix { inherit genView genScope; };
@@ -173,7 +173,7 @@ let
 
   # ── TWO PRESENTATIONS OF ONE EDGE SET, AND ONE SET SHORT OF IT ──
   # A presentation is the ORDER the contributions arrive in; the set is what they are. Reversing the
-  # list changes the first and not the second, which is exactly the difference a fingerprint of a
+  # list changes the first and not the second, which is exactly the difference an image of a
   # topology must not see. Dropping one changes the SET, which is exactly the difference it must.
   reverseList =
     xs: builtins.genList (i: builtins.elemAt xs (builtins.length xs - 1 - i)) (builtins.length xs);
@@ -193,12 +193,14 @@ let
         placement = mergeAtRoot;
       }
     ) r.contributions;
-  fingerprintOf =
+  imageOf =
     relation:
-    v.hashTrace {
-      inherit relation;
-      placement = mergeAtRoot;
-    };
+    builtins.toJSON (
+      v.trace {
+        inherit relation;
+        placement = mergeAtRoot;
+      }
+    );
 
   # Shared placements, so a mutant differs from its fixture in exactly one respect.
   mergeAtRoot = v.placement.place {
@@ -236,12 +238,14 @@ let
     "a"
     "b"
   ] "other";
-  fingerprintUnder =
+  imageUnder =
     placement:
-    v.hashTrace {
-      relation = tUnbounded;
-      inherit placement;
-    };
+    builtins.toJSON (
+      v.trace {
+        relation = tUnbounded;
+        inherit placement;
+      }
+    );
 
   # ── THE SIXTEEN CASES ────────────────────────────────────────────────────────────────────────
   cases = {
@@ -740,43 +744,43 @@ in
         ];
       };
 
-      # ══ THE CLUSTER'S SIXTH CONSTRUCT, WHICH IS NOT ONE OF THE SIXTEEN ══
+      # ══ THE TRACE IMAGE, WHICH IS NOT ONE OF THE SIXTEEN ══
       #
-      # ★ `hashTrace` SITS OUTSIDE THE ROSTER ABOVE ON PURPOSE, AND THE REASON IS PROVENANCE. That
-      # roster is the export map's own enumeration, and the map names sixteen; `hashTrace` is not
+      # ★ THE IMAGE SITS OUTSIDE THE ROSTER ABOVE ON PURPOSE, AND THE REASON IS PROVENANCE. That
+      # roster is the export map's own enumeration, and the map names sixteen; the image is not
       # among them. Adding a seventeenth case would make the roster cell assert something the map
-      # does not say, so the fingerprint is measured HERE, on its own property, and the roster keeps
+      # does not say, so the image is measured HERE, on its own property, and the roster keeps
       # saying what it is about.
       #
-      # ★★ THE PROPERTY IS THE ONE THE ACCEPTANCE INSTRUMENT RESTS ON: a fingerprint of a TOPOLOGY
+      # ★★ THE PROPERTY IS THE ONE THE ACCEPTANCE INSTRUMENT RESTS ON: an image of a TOPOLOGY
       # is blind to the order its edges were presented in and sensitive to which edges they are. The
       # two arms are one cell because neither means anything alone — invariance with no sensitivity
       # is satisfied by a constant.
-      test-the-fingerprint-is-invariant-under-presentation-order = {
+      test-the-trace-image-is-invariant-under-presentation-order = {
         expr = {
           # The two presentations really do differ, so the agreement below is not a comparison of
           # one list with itself.
           presentationsDiffer = entriesAsPresented tUnbounded != entriesAsPresented reversedPresentation;
-          # …and they are presentations of ONE set, which is what makes their fingerprints obliged
+          # …and they are presentations of ONE set, which is what makes their images obliged
           # to agree.
           sameSet =
             builtins.sort builtins.lessThan (map builtins.toJSON (entriesAsPresented tUnbounded))
             == builtins.sort builtins.lessThan (map builtins.toJSON (entriesAsPresented reversedPresentation));
-          fingerprintsAgree = fingerprintOf tUnbounded == fingerprintOf reversedPresentation;
+          imagesAgree = imageOf tUnbounded == imageOf reversedPresentation;
         };
         expected = {
           presentationsDiffer = true;
           sameSet = true;
-          fingerprintsAgree = true;
+          imagesAgree = true;
         };
       };
 
       # ★★★ THE SENSITIVITY CONTROL, AND IT IS WHAT MAKES THE CELL ABOVE FALSIFIABLE. An invariance
       # claim measured on an instrument that cannot tell any two topologies apart is a claim about a
-      # constant function. These two topologies differ in exactly ONE edge, and the fingerprint must
+      # constant function. These two topologies differ in exactly ONE edge, and the image must
       # separate them — through the same construct, on the same fixture, in the same run.
-      test-control-the-fingerprint-separates-a-one-edge-difference = {
-        expr = fingerprintOf tUnbounded == fingerprintOf oneEdgeFewer;
+      test-control-the-trace-image-separates-a-one-edge-difference = {
+        expr = imageOf tUnbounded == imageOf oneEdgeFewer;
         expected = false;
       };
 
@@ -822,14 +826,14 @@ in
           };
         };
 
-      # ★★★ THE PREIMAGE ARGUMENT, ASSERTED RATHER THAN ONLY ARGUED. `lib/trace.nix` takes the
-      # fingerprint over the TRACE and never over the sort key, because the key is a PROJECTION: it
+      # ★★★ THE PREIMAGE ARGUMENT, ASSERTED RATHER THAN ONLY ARGUED. `lib/trace.nix` compares
+      # topologies by the TRACE image and never by the sort key, because the key is a PROJECTION: it
       # leaves out the witness distance and word, so two structurally distinct entries share one
       # key. Today that holds by construction — and a construction with no cell is an invariant
-      # someone has to maintain, which regresses silently on any later edit. Hashing the rendered
-      # keys instead of the structured trace mints ONE fingerprint for the pair below (one
+      # someone has to maintain, which regresses silently on any later edit. Comparing the rendered
+      # keys instead of the structured trace reads ONE value for the pair below (one
       # contribution at distance 1 and at distance 3); this is what notices.
-      test-the-fingerprint-separates-a-sort-key-collision =
+      test-the-trace-image-separates-a-sort-key-collision =
         let
           c = builtins.head f.relation.contributions;
           argsOf = cs: {
@@ -847,30 +851,30 @@ in
             # about a pair the key had already told apart, which is no claim at all.
             sortKeysCollide =
               map v.edgeSortKey (v.trace (argsOf near)) == map v.edgeSortKey (v.trace (argsOf far));
-            # …and the traces really are distinct, so a fingerprint that agreed would be losing
+            # …and the traces really are distinct, so an image that agreed would be losing
             # information rather than reporting a sameness the topologies carry.
             tracesDiffer = v.trace (argsOf near) != v.trace (argsOf far);
-            fingerprintsSeparate = v.hashTrace (argsOf near) != v.hashTrace (argsOf far);
+            imagesSeparate = builtins.toJSON (v.trace (argsOf near)) != builtins.toJSON (v.trace (argsOf far));
           };
           expected = {
             sortKeysCollide = true;
             tracesDiffer = true;
-            fingerprintsSeparate = true;
+            imagesSeparate = true;
           };
         };
 
       # ★★ THE STABILITY ARM, ON THE SAME AXIS, and it is what keeps the cell above from being
       # satisfied by an instrument that separates every pair it is shown. These two placements
       # genuinely differ — `place` gave them different names — while the entry carries neither a
-      # name nor a value, so they are ONE topology and must mint one fingerprint.
-      test-control-the-fingerprint-agrees-on-one-topology-placed-twice = {
+      # name nor a value, so they are ONE topology and must read one image.
+      test-control-the-trace-image-agrees-on-one-topology-placed-twice = {
         expr = {
           placementsDiffer = twoSegments != twoSegmentsRenamed;
-          fingerprintsAgree = fingerprintUnder twoSegments == fingerprintUnder twoSegmentsRenamed;
+          imagesAgree = imageUnder twoSegments == imageUnder twoSegmentsRenamed;
         };
         expected = {
           placementsDiffer = true;
-          fingerprintsAgree = true;
+          imagesAgree = true;
         };
       };
 

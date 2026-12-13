@@ -332,14 +332,15 @@ plausible and stays wrong.
 deduplicates: a node reachable along two reverse paths **contributes twice**, because a reverse
 gather counts contributions. A caller needing a set does that at its own call site.
 
-The trace cluster — `trace`, `traceEntryOf`, `renderTrace`, `renderEntry`, `edgeSortKey`,
-`hashTrace` — is the instrument that validates the spec that retires it, so it is expressible
+The trace cluster — `trace`, `traceEntryOf`, `renderTrace`, `renderEntry`, `edgeSortKey` — is
+the instrument that validates the spec that retires it, so it is expressible
 **here** before it retires **there**. Entries are **identity only** and never carry resolved
 content.
 
-`hashTrace` is that instrument's topology fingerprint: `sha256` over the canonical JSON of the
-trace, invariant under the order the edges were presented in and sensitive to which edges they are.
-It is taken over the **trace** and never over the sort key, because the key is a projection — it
+Two topologies are compared by the trace's canonical image, `builtins.toJSON (trace args)`, which
+is invariant under the order the edges were presented in and sensitive to which edges they are. The
+library mints no digest of it: an identity is `gen-identity`'s. The comparison reads the **trace**
+and never the sort key, because the key is a projection — it
 leaves out the witness distance and word, so two structurally distinct entries render one key. (Its
 components are the JSON of their name tuples, so no name shifts a field boundary.) Canonical JSON
 has no such route: every component sits under its own name. The collision degrades `trace`'s
@@ -359,7 +360,7 @@ without passing `traceEntryOf`. They split on what each owes its reader:
   `‹bool›`, `‹null›`, and `‹absent›` for a missing field). It is total over values, so one malformed
   entry never hides the rest of a `renderTrace`; `renderTrace` itself refuses by name anything that
   is not a list. What a display may still do is render two distinct values alike (two sets, a path
-  and its string); distinct entries stay distinct in the trace and its fingerprint.
+  and its string); distinct entries stay distinct in the trace and its canonical image.
 
 ## Head positions and the joined trace
 

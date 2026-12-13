@@ -119,8 +119,8 @@ in
 
     # ── A TRACE ENTRY'S FIELDS ARE REFUSED BY NAME AT THE SORT KEY ──
     # Every entry `traceEntryOf` mints is typed at intake — its scope and channel by `targets.root`,
-    # its relation, distance and path by its own arms — so `trace` and `hashTrace` never meet a value
-    # canonical JSON would coerce. `edgeSortKey` is published over ANY entry, and a hand-built one
+    # its relation, distance and path by its own arms — so `trace` and its canonical image never meet a
+    # value canonical JSON would coerce. `edgeSortKey` is published over ANY entry, and a hand-built one
     # reaches it without passing `traceEntryOf`: each `edgeSortKey` cell below aborted uncatchably
     # (`cannot coerce …`) or answered the coerced string, and is now refused by name, because a sort
     # key must be injective. `renderEntry`, the display half of the split, refuses nothing: it
@@ -155,11 +155,11 @@ in
         };
       in
       {
-        test-an-outPath-scope-is-refused-at-hashTrace = cell (v.hashTrace {
+        test-an-outPath-scope-is-refused-at-trace = cell (v.trace {
           relation = coercingScope;
           inherit (f) placement;
         }) "^gen-view\\.targets\\.root: field 'scope' is <a set>; .*$";
-        test-a-function-relation-is-refused-at-hashTrace = cell (v.hashTrace {
+        test-a-function-relation-is-refused-at-trace = cell (v.trace {
           relation = f.relation // {
             contributions = [ (c0 // { relation = fn; }) ];
           };

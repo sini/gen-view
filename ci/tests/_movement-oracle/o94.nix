@@ -3,7 +3,7 @@
 # The movement spec §9.4 records, measured at the frozen edge instrument: two structurally distinct
 # entries — one with class `"c | y"` and path `[ "p" ]`, one with class `"c"` and path `[ "y | p" ]`
 # — render BYTE-IDENTICAL sort keys, because the key was a separator-join over free strings; and the
-# oracle is not thereby forged — the entries, the hashes and permutation invariance all separate.
+# oracle is not thereby forged — the entries, the trace images and permutation invariance all separate.
 #
 # ★ THE KEY NO LONGER COLLIDES HERE, AND THAT IS THE LANDED BEHAVIOUR. gen-view's keys became the
 # JSON of their component lists (`lib/placement.nix`, `ci/tests/key-encoding.nix`), so a component
@@ -71,21 +71,23 @@ let
     placement = mkPlacement [ "q" ];
   };
 
-  # ★ `trace`/`hashTrace` TAKE ONE PLACEMENT FOR THE WHOLE RELATION, so the colliding pair — whose
+  # ★ `trace` TAKES ONE PLACEMENT FOR THE WHOLE RELATION, so the colliding pair — whose
   # two members differ in their PLACEMENT PATH — cannot be put in ONE gen-view trace. The separation
-  # is therefore measured as gen-view can state it: two SINGLETON traces, whose hashes must differ.
+  # is therefore measured as gen-view can state it: two SINGLETON traces, whose images must differ.
   # That the pair is not co-traceable at this destination is itself the placement-arity finding and
   # is reported as such rather than worked around.
   #
   # `trace` takes a materialized view relation, so the probe's contributions ride on the fixture's
   # relation with its contribution list replaced; the trace reads nothing else of it.
   onRelation = cs: fixture.relation // { contributions = cs; };
-  gvHash =
+  gvImage =
     x:
-    v.hashTrace {
-      relation = onRelation [ x.contribution ];
-      inherit (x) placement;
-    };
+    builtins.toJSON (
+      v.trace {
+        relation = onRelation [ x.contribution ];
+        inherit (x) placement;
+      }
+    );
 
 in
 {
@@ -94,9 +96,9 @@ in
     keyB = v.edgeSortKey gvEntryB;
     keysCollide = v.edgeSortKey gvEntryA == v.edgeSortKey gvEntryB;
     entriesSeparate = builtins.toJSON gvEntryA != builtins.toJSON gvEntryB;
-    hashA = gvHash gvA;
-    hashB = gvHash gvB;
-    hashesSeparate = gvHash gvA != gvHash gvB;
+    imageA = gvImage gvA;
+    imageB = gvImage gvB;
+    imagesSeparate = gvImage gvA != gvImage gvB;
     control = {
       keyA = v.edgeSortKey (v.traceEntryOf gvCtlA);
       keyB = v.edgeSortKey (v.traceEntryOf gvCtlB);
@@ -117,10 +119,12 @@ in
         p = mkPlacement [ "p" ];
         h =
           cs:
-          v.hashTrace {
-            relation = onRelation cs;
-            placement = p;
-          };
+          builtins.toJSON (
+            v.trace {
+              relation = onRelation cs;
+              placement = p;
+            }
+          );
       in
       {
         forward = h [
