@@ -3396,7 +3396,12 @@ in
         joinWith = innerOf: k: (h.run { inherit innerOf; } k).joined.joined;
       in
       {
+        test-boundary-t12-new-scope = refused h.boundary.t12-new-scope "^gen-view\\.headPositions: the lifted graph was asked for the boundary marks of 'new', which is not a position of this lift; a scope this lift did not make has no declared marks, and is never read as unmarked$";
+        test-boundary-t9-not-a-function = refused h.boundary.t9-not-a-function "^gen-view\\.headPositions: field 'marks' is \\[\\]; it must be a function from a scope id to the list of boundary marks at it$";
+        test-boundary-t9-omitted = refused h.boundary.t9-omitted "^gen-view\\.headPositions: required field 'marks' is not declared; every field of this construct is required and total \\(declared: data, engine, heads, root, structure; required: data, engine, heads, marks, root, structure\\)$";
+        test-boundary-t9-relation-omits = refused h.boundary.t9-relation-omits "^gen-view\\.viewRelation: required field 'marks' is not declared; every field of this construct is required and total \\(declared: definition, engine, graph, orderMark; required: definition, engine, graph, marks, orderMark\\)$";
         test-a-tail-placed-head-is-refused-by-name = refused (h.v.headPositions {
+          marks = _: [ ];
           engine = genScope;
           inherit (h) heads;
           structure = tailStructure;
@@ -3406,6 +3411,7 @@ in
         test-a-head-letter-the-structure-steps-is-refused-by-name =
           refused
             (h.v.headPositions {
+              marks = _: [ ];
               engine = genScope;
               heads = [
                 "force"
@@ -3418,6 +3424,7 @@ in
             "^gen-view\\.headPositions: head letter 'tacks' is also a letter of the structural alphabet \\(tacks\\); .*$";
         # the rank-tied mutant (`mRankTie_k4`) has no spelling: a list position holds one letter
         test-a-rank-tie-between-head-letters-cannot-be-written = refused (h.v.headPositions {
+          marks = _: [ ];
           engine = genScope;
           heads = [
             [
@@ -3431,6 +3438,7 @@ in
           data = [ ];
         }) "^gen-view\\.headPositions: field 'heads' carries a list where a head letter belongs; .*$";
         test-a-head-letter-named-twice-is-refused-by-name = refused (h.v.headPositions {
+          marks = _: [ ];
           engine = genScope;
           heads = [
             "set"
@@ -3443,6 +3451,7 @@ in
         test-a-datum-under-an-undeclared-head-is-refused-by-name =
           refused
             (h.v.headPositions {
+              marks = _: [ ];
               engine = genScope;
               inherit (h) heads;
               structure = h.structure { };
@@ -3473,6 +3482,7 @@ in
             (joinWith (rs: s: if s == "t" then rs.t // { reason = "unset: default-only"; } else rs.${s}) "k4")
             "^gen-view\\.joinedTrace: innerOf returned a record for the contributor 't' carrying both `band` and `reason`; .*$";
         test-a-head-list-that-is-not-a-list-is-refused-by-name = refused (h.v.headPositions {
+          marks = _: [ ];
           engine = genScope;
           heads = "force";
           structure = h.structure { };
@@ -3480,6 +3490,7 @@ in
           data = [ ];
         }) "^gen-view\\.headPositions: field 'heads' is \"force\"; it must be an ORDERED LIST .*$";
         test-an-empty-head-list-is-refused-by-name = refused (h.v.headPositions {
+          marks = _: [ ];
           engine = genScope;
           heads = [ ];
           structure = h.structure { };
@@ -3487,6 +3498,7 @@ in
           data = [ ];
         }) "^gen-view\\.headPositions: field 'heads' is empty; .*$";
         test-the-end-of-path-label-as-a-head-is-refused-by-name = refused (h.v.headPositions {
+          marks = _: [ ];
           engine = genScope;
           heads = [ "$" ];
           structure = h.structure { };
@@ -3498,6 +3510,7 @@ in
         ) "k1") "^caller: no evaluation for this scope$";
         # The lifted E and < are the calculus's, so an engine that is not it is refused by name.
         test-an-engine-that-is-not-the-calculus-is-refused-by-name = refused (h.v.headPositions {
+          marks = _: [ ];
           engine = { };
           heads = [ "force" ];
           structure = h.structure { };

@@ -28,8 +28,12 @@
 #     it would put a ranked letter inside the structural word, which is the tail placement again.
 #   · the structure's own data and any edge that is not a structural letter are refused: a datum
 #     enters a position only through `data`, under a head letter, never headless.
-#   · there is no caller-mark parameter: the order mark is the head ranks, outermost, and one tied
-#     structural layer. The landing that adds a caller's mark owes the composed cell and a second
+#   · `marks` is REQUIRED (ADR-0026): a function from a STRUCTURAL scope to its boundary marks, and
+#     "no marks" is `_: [ ]` written down. The lift renames every scope, so `graph` carries the marks
+#     re-keyed by position, and `viewRelation` reads them beside its own `marks`. A structure that is
+#     itself a lift keeps its marks under these. An id that is no position is refused by name.
+#   · there is no caller ORDER-mark parameter: the order mark is the head ranks, outermost, and one
+#     tied structural layer. The landing that adds a caller's mark owes the composed cell and a second
 #     refusal (a head letter in the caller's mark layers).
 #
 # ★ WHAT IT RETURNS IS DATA. `graph` is the product scope graph; `admission` and `order` are its
@@ -61,6 +65,7 @@ let
     quote
     decided
     attrKey
+    marksContract
     ;
 
   headPositions =
@@ -75,7 +80,10 @@ let
         "structure"
         "root"
         "data"
+        # The structure's boundary marks, keyed by ITS scopes. No default: silence is not "open".
+        "marks"
       ] args;
+      structureMarks = marksContract site "scope";
       heads =
         if !(builtins.isList a.heads) then
           refuse site "field 'heads' is ${renderValue a.heads}; it must be an ORDERED LIST of head letters, one rank per position"
@@ -113,6 +121,20 @@ let
         ) sg.scopes
       );
       ownerOf = id: owners.${attrKey id} or null;
+      # The floor at a position: what a lifted structure already carries, then the caller's marks,
+      # both at the position's owner. The fresh root is no structural scope and has none.
+      carried = sg.marks or (_: [ ]);
+      floor =
+        id:
+        let
+          o = ownerOf id;
+        in
+        if o != null then
+          carried o.scope ++ structureMarks.at a.marks o.scope
+        else if id == root then
+          [ ]
+        else
+          refuse site "the lifted graph was asked for the boundary marks of ${renderSubject id}, which is not a position of this lift; a scope this lift did not make has no declared marks, and is never read as unmarked";
 
       labels = carrierLib.edgeLabels { letters = heads ++ structural; };
       # The head step then the structure's own E, built from the published WFL constructors over the
@@ -193,19 +215,23 @@ let
         else
           true;
 
-      graph = carrierLib.scopeGraph {
-        carrier = carrierLib.carrier {
-          inherit labels;
-          labelWellFormedness = admission;
-          labelOrder = order;
-          inherit (c) dataOrder relations relatumLabels;
+      graph =
+        carrierLib.scopeGraph {
+          carrier = carrierLib.carrier {
+            inherit labels;
+            labelWellFormedness = admission;
+            labelOrder = order;
+            inherit (c) dataOrder relations relatumLabels;
+          };
+          scopes = [ root ] ++ builtins.attrNames owners;
+          inherit edges;
+          data = map place a.data;
+        }
+        // {
+          marks = floor;
         };
-        scopes = [ root ] ++ builtins.attrNames owners;
-        inherit edges;
-        data = map place a.data;
-      };
     in
-    decided [ heads checked labels ] {
+    decided [ heads checked labels (structureMarks.checked a.marks) ] {
       inherit (sg) scopes;
       position = at;
       inherit

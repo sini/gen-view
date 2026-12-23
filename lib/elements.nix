@@ -188,13 +188,17 @@ let
       labelOrder = el "labelOrder";
       dataOrder = el "dataOrder";
     };
-    scopeGraph = _: {
-      carrier = el "carrier";
-      scopes = list;
-      datumsAt = set;
-      edges = set;
-      data = list;
-    };
+    # `marks` is the floor `headPositions` lifts beside the graph; `scopeGraph` writes none.
+    scopeGraph =
+      e:
+      {
+        carrier = el "carrier";
+        scopes = list;
+        datumsAt = set;
+        edges = set;
+        data = list;
+      }
+      // (if e ? marks then { marks = fn; } else { });
     tieSet =
       e:
       if !(elem (e.arm or null) enums.tieSetArms) then

@@ -254,7 +254,7 @@ has **moved the oracle rather than met it**.
 
 **Oracle cluster**: `trace` `traceEntryOf` `renderTrace` `renderEntry` `edgeSortKey`.
 
-**Head positions**: `headPositions` and `joinedTrace` (README, *Head positions and the joined trace*). A head letter is ranked at the HEAD of every word, never the tail: the visibility order decides at the first differing position, so a tail-placed rank is never read and refuses nothing. `heads` is an ordered list (a rank tie has no spelling), and a head letter that is also a structural letter is refused by name. `joinedTrace` returns `joined`, `unset` and `unaccounted`; an unaccounted moved record is recorded, never refused.
+**Head positions**: Required `marks` on structural scopes travel with the lifted graph and combine with caller marks in `viewRelation` (ADR-0026). `headPositions` and `joinedTrace` (README, *Head positions and the joined trace*). A head letter is ranked at the HEAD of every word, never the tail: the visibility order decides at the first differing position, so a tail-placed rank is never read and refuses nothing. `heads` is an ordered list (a rank tie has no spelling), and a head letter that is also a structural letter is refused by name. `joinedTrace` returns `joined`, `unset` and `unaccounted`; an unaccounted moved record is recorded, never refused.
 
 ★ **Compare topologies by the canonical trace image, `builtins.toJSON (trace args)`, never by `edgeSortKey`.** The key is a
 **projection**: it leaves out the witness distance and word, so two structurally distinct entries

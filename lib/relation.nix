@@ -243,7 +243,14 @@ let
           (
             {
               children = _: _: { };
-              marks = _self: id: marksOf.at a.marks id;
+              # A lifted graph carries its structure's marks (`headPositions`). They are the floor and
+              # the caller's are added to it: an edge needs every mark of both, so neither can open
+              # what the other closes (ADR-0026).
+              marks =
+                if g ? marks then
+                  _self: id: g.marks id ++ marksOf.at a.marks id
+                else
+                  _self: id: marksOf.at a.marks id;
             }
             // (if elem importsLetter letters then { imports = _self: accessorOf importsLetter; } else { })
             // builtins.listToAttrs (

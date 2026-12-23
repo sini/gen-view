@@ -138,6 +138,7 @@ let
     }:
     data:
     v.headPositions {
+      marks = _: [ ];
       engine = genScope;
       inherit heads data;
       structure = structure { inherit endOfPath scopes; };
@@ -269,6 +270,7 @@ let
     }:
     let
       pos = v.headPositions {
+        marks = _: [ ];
         engine = genScope;
         inherit heads;
         structure = structure {
@@ -349,9 +351,321 @@ let
       shadowed = map (s: pos.owners.${s.scope}.scope) vr.shadowed;
       shadowedDatumTypes = map (s: (builtins.head s.datum)._type or "none") vr.shadowed;
     };
+  # ADR-0026. A position inherits structural marks, including through a second lift.
+  boundary =
+    let
+      s = genScope;
+      letters = [
+        "a"
+        "b"
+      ];
+      ord = s.labelOrder {
+        alphabet = letters;
+        layers = [ letters ];
+        endOfPath = -1;
+      };
+      # r -a-> x, x -b-> y, r -b-> z
+      graphOf =
+        data:
+        v.scopeGraph {
+          carrier = v.carrier {
+            labels = v.edgeLabels { inherit letters; };
+            relations = v.relations { names = [ "rel" ]; };
+            relatumLabels = v.relatumLabels { names = [ ]; };
+            labelWellFormedness = s.wellFormed {
+              alphabet = letters;
+              expression = "(a|b)*";
+            };
+            labelOrder = ord;
+            dataOrder = v.dataOrder {
+              channel = "k";
+              keyOf = _: "k";
+            };
+          };
+          scopes = [
+            "r"
+            "x"
+            "y"
+            "z"
+          ];
+          edges = {
+            a = i: if i == "r" then [ "x" ] else [ ];
+            b =
+              i:
+              if i == "x" then
+                [ "y" ]
+              else if i == "r" then
+                [ "z" ]
+              else
+                [ ];
+          };
+          inherit data;
+        };
+      datum = scope: d: {
+        inherit scope;
+        relation = "rel";
+        datum = [ d ];
+      };
+      at = scope: head: {
+        inherit scope head;
+        relation = "rel";
+        datum = [ "${scope}.${head}" ];
+      };
+      mark = name: admits: { inherit name admits; };
+      none = _: [ ];
+      only =
+        id': m: id:
+        if id == id' then [ m ] else [ ];
+      shutR = only "r" (mark "wall" (_: false));
+      noB = mark "noB" (l: l != "b");
+      noA = mark "noA" (l: l != "a");
+      view =
+        {
+          graph,
+          orderMark,
+          admission,
+          order,
+          root,
+          direction ? "outbound",
+        }:
+        marks:
+        let
+          r = v.viewRelation {
+            engine = s;
+            inherit marks orderMark graph;
+            definition = v.compositions.movement {
+              channel = "k";
+              relation = "rel";
+              inherit
+                root
+                admission
+                order
+                direction
+                ;
+              wellFormed = _: true;
+              tieSet = v.tieSets.union;
+              empty = [ ];
+              combine = v.combines.listAppend;
+              dedup = v.dedups.none;
+            };
+          };
+        in
+        {
+          inherit (r) value;
+          withheld = builtins.sort builtins.lessThan (
+            map (w: "${w.scope} ${w.label} ${builtins.concatStringsSep "," w.marks}") r.withheld
+          );
+          losers = map (c: c.datum) r.shadowed;
+        };
+      P =
+        sc: h:
+        builtins.toJSON [
+          sc
+          h
+        ];
+
+      table =
+        let
+          lift =
+            marks: data:
+            v.headPositions (
+              {
+                engine = s;
+                heads = [
+                  "h1"
+                  "h2"
+                ];
+                structure = graphOf [ ];
+                root = "r";
+                inherit data;
+              }
+              // marks
+            );
+          m = marks: { inherit marks; };
+          run' =
+            pos: extra: marks:
+            builtins.removeAttrs (view (
+              {
+                inherit (pos)
+                  graph
+                  orderMark
+                  admission
+                  order
+                  root
+                  ;
+              }
+              // extra
+            ) marks) [ "losers" ];
+          run = pos: run' pos { };
+          one = [ (at "x" "h1") ];
+          both = [
+            (at "x" "h1")
+            (at "x" "h2")
+          ];
+          zx = [
+            (at "z" "h1")
+            (at "x" "h2")
+          ];
+          p1 = only (P "r" "h1") (mark "p" (_: false));
+          twice =
+            inner: outer:
+            let
+              i = lift (m inner) [ ];
+              o = v.headPositions {
+                engine = s;
+                heads = [
+                  "g1"
+                  "g2"
+                ];
+                structure = i.graph;
+                root = i.root;
+                marks = outer;
+                data = [
+                  {
+                    scope = P "x" "h1";
+                    head = "g1";
+                    relation = "rel";
+                    datum = [ "deep" ];
+                  }
+                ];
+              };
+            in
+            run o none;
+          # the lifted graph with a scope of the caller's own hung under <x, h1>
+          grown =
+            pos:
+            pos.graph
+            // {
+              scopes = pos.graph.scopes ++ [ "new" ];
+              edges = pos.graph.edges // {
+                a =
+                  id:
+                  if id == P "x" "h1" then
+                    [ "new" ]
+                  else if id == "new" then
+                    [ ]
+                  else
+                    pos.graph.edges.a id;
+              };
+            };
+          inboundWf = {
+            direction = "inbound";
+            root = P "z" "h1";
+            admission = s.wellFormed {
+              alphabet = [
+                "h1"
+                "h2"
+                "a"
+                "b"
+              ];
+              expression = "(a|b|h1|h2)*";
+            };
+          };
+        in
+        {
+          t1-shut = run (lift (m shutR) one) none;
+          t2-open = run (lift (m none) one) none;
+          t3-letter = run (lift (m (only "r" noB)) zx) none;
+          t3-letter-open = run (lift (m none) zx) none;
+          t3-inner-scope = run (lift (m (only "x" noB)) [
+            (at "y" "h1")
+            (at "x" "h2")
+          ]) none;
+          t4-one-position = run (lift (m none) both) p1;
+          t5-both = run (lift (m shutR) both) p1;
+          t6-disagree = run (lift (m (only "r" noB)) (both ++ [ (at "z" "h1") ])) (only (P "r" "h1") noA);
+          t7-same-function-to-both = run (lift (m shutR) one) shutR;
+          t8-root-unmarked = (lift (m shutR) one).graph.marks (lift (m shutR) one).root;
+          t9-omitted = (lift { } one).root;
+          t9-not-a-function = (lift (m [ ]) one).root;
+          t9-relation-omits =
+            (v.viewRelation (
+              builtins.removeAttrs {
+                engine = s;
+                definition = null;
+                graph = null;
+                orderMark = null;
+                marks = none;
+              } [ "marks" ]
+            )).name;
+          t9-control = (lift (m shutR) one).root;
+          t10-twice = twice shutR none;
+          t10-twice-open = twice none none;
+          t10-twice-outer = twice none (only (P "r" "h1") noA);
+          t11-edited-data =
+            let
+              pos = lift (m shutR) [ ];
+            in
+            run' pos {
+              graph = pos.graph // {
+                data = [ (datum (P "x" "h1") "late") ];
+              };
+            } none;
+          t11-edited-data-open =
+            let
+              pos = lift (m none) [ ];
+            in
+            run' pos {
+              graph = pos.graph // {
+                data = [ (datum (P "x" "h1") "late") ];
+              };
+            } none;
+          t12-new-scope =
+            let
+              pos = lift (m none) one;
+            in
+            run' pos { graph = grown pos; } none;
+          t13-inbound = run' (lift (m (only "r" noB)) [ (at "r" "h1") ]) inboundWf none;
+          t13-inbound-open = run' (lift (m none) [ (at "r" "h1") ]) inboundWf none;
+          # a mark behind a closed boundary, and a mark's name when only the value is read, are not forced
+          t14-lazy =
+            (run (lift (m (
+              id:
+              if id == "x" then
+                throw "read"
+              else if id == "r" then
+                [ (mark (throw "name") (_: false)) ]
+              else
+                [ ]
+            )) one) none).value;
+          # Rebuilding a graph drops the carried field. Restore it at the read.
+          rebuilt-restored =
+            let
+              pos = lift (m shutR) one;
+            in
+            run' pos {
+              graph = v.scopeGraph {
+                inherit (pos.graph)
+                  carrier
+                  scopes
+                  edges
+                  data
+                  ;
+              };
+            } pos.graph.marks;
+          rebuilt-open =
+            let
+              pos = lift (m shutR) one;
+            in
+            run' pos {
+              graph = v.scopeGraph {
+                inherit (pos.graph)
+                  carrier
+                  scopes
+                  edges
+                  data
+                  ;
+              };
+            } none;
+        };
+
+    in
+    table;
+
 in
 {
   inherit
+    boundary
     v
     heads
     structure

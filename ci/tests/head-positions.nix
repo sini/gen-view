@@ -39,6 +39,195 @@ let
 in
 {
   flake.tests.head-positions = {
+    test-boundary-t1-shut = {
+      expr = h.boundary.t1-shut;
+      expected = {
+        value = [ ];
+        withheld = [
+          "[\"r\",\"h1\"] a wall"
+          "[\"r\",\"h1\"] b wall"
+          "[\"r\",\"h2\"] a wall"
+          "[\"r\",\"h2\"] b wall"
+        ];
+      };
+    };
+    test-boundary-t10-twice = {
+      expr = h.boundary.t10-twice;
+      expected = {
+        value = [ ];
+        withheld = [
+          "[\"[\\\"r\\\",\\\"h1\\\"]\",\"g1\"] a wall"
+          "[\"[\\\"r\\\",\\\"h1\\\"]\",\"g1\"] b wall"
+          "[\"[\\\"r\\\",\\\"h1\\\"]\",\"g2\"] a wall"
+          "[\"[\\\"r\\\",\\\"h1\\\"]\",\"g2\"] b wall"
+          "[\"[\\\"r\\\",\\\"h2\\\"]\",\"g1\"] a wall"
+          "[\"[\\\"r\\\",\\\"h2\\\"]\",\"g1\"] b wall"
+          "[\"[\\\"r\\\",\\\"h2\\\"]\",\"g2\"] a wall"
+          "[\"[\\\"r\\\",\\\"h2\\\"]\",\"g2\"] b wall"
+        ];
+      };
+    };
+    test-boundary-t10-twice-open = {
+      expr = h.boundary.t10-twice-open;
+      expected = {
+        value = [ "deep" ];
+        withheld = [ ];
+      };
+    };
+    test-boundary-t10-twice-outer = {
+      expr = h.boundary.t10-twice-outer;
+      expected = {
+        value = [ ];
+        withheld = [
+          "[\"[\\\"r\\\",\\\"h1\\\"]\",\"g1\"] a noA"
+          "[\"[\\\"r\\\",\\\"h1\\\"]\",\"g2\"] a noA"
+        ];
+      };
+    };
+    test-boundary-t11-edited-data = {
+      expr = h.boundary.t11-edited-data;
+      expected = {
+        value = [ ];
+        withheld = [
+          "[\"r\",\"h1\"] a wall"
+          "[\"r\",\"h1\"] b wall"
+          "[\"r\",\"h2\"] a wall"
+          "[\"r\",\"h2\"] b wall"
+        ];
+      };
+    };
+    test-boundary-t11-edited-data-open = {
+      expr = h.boundary.t11-edited-data-open;
+      expected = {
+        value = [ "late" ];
+        withheld = [ ];
+      };
+    };
+    test-boundary-t13-inbound = {
+      expr = h.boundary.t13-inbound;
+      expected = {
+        value = [ ];
+        withheld = [ "[\"r\",\"h1\"] b noB" ];
+      };
+    };
+    test-boundary-t13-inbound-open = {
+      expr = h.boundary.t13-inbound-open;
+      expected = {
+        value = [ "r.h1" ];
+        withheld = [ ];
+      };
+    };
+    test-boundary-t14-lazy = {
+      expr = h.boundary.t14-lazy;
+      expected = [ ];
+    };
+    test-boundary-t2-open = {
+      expr = h.boundary.t2-open;
+      expected = {
+        value = [ "x.h1" ];
+        withheld = [ ];
+      };
+    };
+    test-boundary-t3-inner-scope = {
+      expr = h.boundary.t3-inner-scope;
+      expected = {
+        value = [ "x.h2" ];
+        withheld = [
+          "[\"x\",\"h1\"] b noB"
+          "[\"x\",\"h2\"] b noB"
+        ];
+      };
+    };
+    test-boundary-t3-letter = {
+      expr = h.boundary.t3-letter;
+      expected = {
+        value = [ "x.h2" ];
+        withheld = [
+          "[\"r\",\"h1\"] b noB"
+          "[\"r\",\"h2\"] b noB"
+        ];
+      };
+    };
+    test-boundary-t3-letter-open = {
+      expr = h.boundary.t3-letter-open;
+      expected = {
+        value = [ "z.h1" ];
+        withheld = [ ];
+      };
+    };
+    test-boundary-t4-one-position = {
+      expr = h.boundary.t4-one-position;
+      expected = {
+        value = [ "x.h2" ];
+        withheld = [
+          "[\"r\",\"h1\"] a p"
+          "[\"r\",\"h1\"] b p"
+        ];
+      };
+    };
+    test-boundary-t5-both = {
+      expr = h.boundary.t5-both;
+      expected = {
+        value = [ ];
+        withheld = [
+          "[\"r\",\"h1\"] a wall,p"
+          "[\"r\",\"h1\"] b wall,p"
+          "[\"r\",\"h2\"] a wall"
+          "[\"r\",\"h2\"] b wall"
+        ];
+      };
+    };
+    test-boundary-t6-disagree = {
+      expr = h.boundary.t6-disagree;
+      expected = {
+        value = [ "x.h2" ];
+        withheld = [
+          "[\"r\",\"h1\"] a noA"
+          "[\"r\",\"h1\"] b noB"
+          "[\"r\",\"h2\"] b noB"
+        ];
+      };
+    };
+    test-boundary-t7-same-function-to-both = {
+      expr = h.boundary.t7-same-function-to-both;
+      expected = {
+        value = [ ];
+        withheld = [
+          "[\"r\",\"h1\"] a wall"
+          "[\"r\",\"h1\"] b wall"
+          "[\"r\",\"h2\"] a wall"
+          "[\"r\",\"h2\"] b wall"
+        ];
+      };
+    };
+    test-boundary-t8-root-unmarked = {
+      expr = h.boundary.t8-root-unmarked;
+      expected = [ ];
+    };
+    test-boundary-t9-control = {
+      expr = h.boundary.t9-control;
+      expected = "[]";
+    };
+    test-boundary-rebuilt-open = {
+      expr = h.boundary.rebuilt-open;
+      expected = {
+        value = [ "x.h1" ];
+        withheld = [ ];
+      };
+    };
+    test-boundary-rebuilt-restored = {
+      expr = h.boundary.rebuilt-restored;
+      expected = {
+        value = [ ];
+        withheld = [
+          "[\"r\",\"h1\"] a wall"
+          "[\"r\",\"h1\"] b wall"
+          "[\"r\",\"h2\"] a wall"
+          "[\"r\",\"h2\"] b wall"
+        ];
+      };
+    };
+
     # ── THE FOUR CASES AND THE SEED: the head letter decides first, structure only within one ──
     test-k1-both-set-the-more-specific-wins = {
       expr = g4 "k1";

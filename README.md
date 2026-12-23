@@ -364,7 +364,14 @@ without passing `traceEntryOf`. They split on what each owes its reader:
 
 ## Head positions and the joined trace
 
-`headPositions { engine; heads; structure; root; data; }` lifts a structural scope graph to one copy per
+`marks` gives each structural scope its boundary marks. Pass `_: [ ]` for none.
+The lifted graph carries these marks at each position. The marks supplied to
+`viewRelation` add restrictions. An edge must pass both sets of marks.
+Rebuilding the graph with `scopeGraph` drops its carried marks. Pass
+`pos.graph.marks` as `viewRelation`'s `marks` on the rebuilt graph, appending
+any additional position marks. The fresh root carries no marks.
+
+`headPositions { engine; heads; structure; root; data; marks; }` lifts a structural scope graph to one copy per
 declared **head letter**, so every datum's path word is a head letter followed by a structural
 word. Fig. 1's visibility order decides at the **first** position where two words differ, so a
 ranked letter at the head is compared before any structural letter and structure decides only
@@ -389,7 +396,7 @@ It returns data: `graph` (the product scope graph), `admission`, `order` and `or
 ranks each head letter in its own layer in list order, then every structural letter with `$` in
 one layer, so within one head the query order decides), `owners` (each position back to its
 `{ scope; head; }`), `scopes` (the structure's own) and `position s h` (a position's id). There is
-no caller-mark parameter: the order mark is the head ranks, outermost, and one tied structural layer.
+no caller **order**-mark parameter: the order mark is the head ranks, outermost, and one tied structural layer.
 
 `joinedTrace { relation; placement; positions; innerOf; }` is the trace of a relation
 materialized over `headPositions`, each entry joined to the record its contributor's **own**
