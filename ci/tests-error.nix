@@ -33,6 +33,7 @@ let
     prelude = genPrelude;
   };
   r = import ./reference-fixture.nix { inherit genView genScope; };
+  pathOrder = import ./path-order-fixture.nix { inherit genView genScope; };
   v = genView;
 
   # ══ W1 FIXTURE — boundedWellDefinedSchedule, ORACLE O2 and O5a ══
@@ -2084,8 +2085,48 @@ in
         test-a-non-attrset-argument-is-refused-at-viewDefinition = cell (v.viewDefinition fn) "^gen-view\\.viewDefinition: the argument must be an attrset of this construct's fields, not a lambda.*$";
       };
 
+    # ══ PATH ORDER — the refusals that read every route that competes ══
+    # Each answered while a route was dropped before the routes competed. Their controls are
+    # `flake.tests.path-order`'s.
+    flake.testsError.path-order-refusals =
+      let
+        inherit (pathOrder) ask twoRoutes laterState;
+        inherit (pathOrder.movementRows) row5;
+        cell = expr: msg: {
+          expr = builtins.deepSeq expr true;
+          expectedError = {
+            type = "ThrownError";
+            inherit msg;
+          };
+        };
+        stringRule = {
+          distance = _: "1";
+        };
+      in
+      {
+        test-refuse-names-both-visible-scopes =
+          cell (ask (pathOrder.ranked row5 // { tieSet = v.tieSets.refuse; })).value
+            "^gen-view\\.viewRelation: channel 'k' declares tieSet 'refuse' .* survives with 2 contributions, from scopes n, x; .*$";
+        test-orderedfold-names-the-visible-scope-it-does-not-rank =
+          cell (ask (row5 // { tieSet = v.tieSets.orderedFold { order = [ "x" ]; }; })).value
+            "^gen-view\\.viewRelation: channel 'k' declares tieSet 'orderedFold' .* does not rank the contributing scope 'n'.*$";
+        test-a-key-that-reads-the-route-names-the-item-it-splits =
+          cell (ask (twoRoutes // { keyOf = c: toString (builtins.length c.path); })).value
+            "^gen-view\\.viewRelation: channel 'k' declares a competition key that SPLITS one element: the datum authored at scope 'n' .*$";
+        # The nearest route is chosen across derivative states, so the rule is read where each state
+        # holds one route.
+        test-a-string-distance-is-refused-across-derivative-states =
+          cell (ask (laterState // stringRule)).value
+            "^gen-view\\.viewRelation: channel 'k' declares a distance rule that returned \"1\" .*$";
+        # LIVE CONTROL: with one route there is no nearest to choose, and the rule is never read.
+        test-control-one-route-reads-no-distance = {
+          expr = (ask (pathOrder.movementRows.line // stringRule)).value;
+          expected = [ "x" ];
+        };
+      };
+
     # ── A VALUE-PATH COMPARATOR SEES ONLY ITS DOMAIN (ADR-0025 item 1) ──
-    # Step 4's `<` over distances and `effectiveOrder`'s `lexLess` over ranks are `<` on ints, and a
+    # The projection's `<` over distances and `effectiveOrder`'s `lexLess` over ranks are `<` on ints, and a
     # non-int operand aborts there PAST `tryEval`. A distance is checked where it enters against the
     # contract `viewDefinition` states, `{ distance; from; label; to; } → int`; before that check its
     # refusal cells read `EvalError`, and the string distance was a VALUE compared lexicographically.
@@ -2105,8 +2146,8 @@ in
             inherit msg;
           };
         };
-        # ci/tests/relation.nix's diamond: `a` is reached from `d` in one hop and in two, in one
-        # derivative state, so step 4's projection compares the two arrivals' distances.
+        # ci/tests/relation.nix's diamond: `a` is reached from `d` in one hop and in two, both
+        # visible, so the projection compares the two arrivals' distances.
         # The letter is `up`: `parent` is the calculus's containment, a function, and `d` has two
         # ancestors here.
         dLabels = v.edgeLabels { letters = [ "up" ]; };
