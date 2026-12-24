@@ -79,7 +79,7 @@ requires `engine` (gen-scope): the scopes become an evaluated scope, the letter 
 containment (a function — a scope with two `parent` targets is refused at the lift by name),
 `imports` its import relation, every other letter `l` an `edges-l` attribute reading the graph's
 checked accessor, and `marks` the scope's own. The walk is `resolve`'s `witnesses`, the alphabet
-handed over sorted because L is a set here; step 4 keys on the answer's `state`; outbound
+handed over sorted because L is a set here; `shadowed` keys its records on the answer's `state`; outbound
 `withheld` is the record's, so it names what the walk considered. The **inbound** arm is the same
 `resolve` over the same lift with `direction = "inbound"` (U2e, ADR-0024): `parent`'s converse steps
 to the scopes a scope contains, D9 refuses a parent cycle the walk reads, and inbound `withheld` is
@@ -324,6 +324,7 @@ first line of each):
 ```
 nix develop ./ci --command ci                # the suite, guarded
 nix develop ./ci --command ci --tests-error  # cells whose subject is an error MESSAGE, guarded
+nix develop ./ci --command ci --tests-process  # the counted cells, one evaluator process each
 nix-unit --flake ./ci#tests                  # the suite, unguarded
 nix-unit --flake ./ci#testsError             # the error cells, unguarded
 ```
@@ -333,7 +334,9 @@ nix-unit --flake ./ci#testsError             # the error cells, unguarded
 `nix flake check` forms are unguarded: they read a git-filtered copy of the tree, so an untracked
 cell is silently absent and the run stays green.
 
-Both planes need running. Error-message cells cannot live in `flake.tests`: the batch asserter behind
+All three planes need running. The process plane pins what the competition costs: a count is a
+verdict only for the evaluator that computed it, so it runs outside the sandbox
+(`ci/tests-process.nix`). Error-message cells cannot live in `flake.tests`: the batch asserter behind
 `checks.default` forces every `expr` unconditionally, so a throwing `expr` crashes that gate rather
 than failing it. `ci/tests-error.nix` sits outside `./tests` **structurally**, not by convention.
 

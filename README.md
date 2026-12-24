@@ -125,9 +125,25 @@ view.viewRelation {
 
 The result carries `name`, `value`, `contributions`, `shadowed`, `withheld` and `dropped` — the
 discarded set, the boundary diagnostic and every dedup drop, **inside** the result rather than
-beside it. Each `shadowed` record is the losing contribution plus `orders`: every component of the
-effective order that holds a pair shadowing it, `"orderMark"`, `"order"` or both, never empty — as
-`withheld`'s `marks` names every mark. A visible contribution carries no such field.
+beside it. Each `shadowed` record is a losing route: for each datum, the nearest one in each state of
+the path expression. An item can be visible by one route and listed here for another. The record
+carries `orders`: every component of the effective order that holds a pair shadowing it,
+`"orderMark"`, `"order"` or both, never empty — as `withheld`'s `marks` names every mark. A visible
+contribution carries no such field, and its `path` and `distance` are its nearest visible route's.
+
+Cost: a view compares every admitted route, so a graph with many stacked joins costs exponentially in
+their number. Reading `shadowed` costs more than reading the result. For `orders`, each listed route
+is compared, at every step, with every route that takes the same steps up to there. Steps that lead to
+no listed route are skipped.
+
+Order: within a competition group, items are listed by the first route that reaches them in the walk,
+hidden or not. An item whose first route is hidden, and which a later route makes visible, still
+stands at the first. Which items are visible is settled; this sequence is an interim choice, so do not
+build on it.
+
+The competition key is read for every admitted route to a datum, so a key that reads the route sees
+them all, and one under which an item survives twice is refused by name. The distance rule is read
+wherever an item has more than one visible route.
 
 ## What is required and what is refused
 
@@ -427,6 +443,7 @@ propagates as the caller's own error.
 ```
 nix develop ./ci --command ci                # the suite, guarded
 nix develop ./ci --command ci --tests-error  # cells whose subject is an error message, guarded
+nix develop ./ci --command ci --tests-process  # the counted cells, one evaluator process each
 nix-unit --flake ./ci#tests                  # the suite, unguarded
 nix-unit --flake ./ci#testsError             # the error cells, unguarded
 ```
