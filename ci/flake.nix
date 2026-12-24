@@ -60,6 +60,9 @@
       };
       extraModules = [
         ./tests-error.nix
+        # The counted cells (`apps.<system>.tests-process`), run by `ci --tests-process` under the
+        # column's evaluator, one process per cell, never as a sandboxed check.
+        ./tests-process.nix
         ./forged-intake.nix
         ./forged-result.nix
       ];

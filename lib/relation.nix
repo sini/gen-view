@@ -26,7 +26,9 @@
 #  3. the walk — a witness-carrying enumeration constrained by E, so `WFL ⊢ p ok` holds of every
 #     answer by construction. It is the injected calculus's (`engine.resolve`, mode `witnesses`)
 #     over the graph lifted into an evaluated scope; this library steps no derivative.
-#  4. the projection — a MIN-FOLD OVER `distance` WITHIN EACH ⟨node, derivative-state⟩ CLASS.
+#  4. nothing is dropped before competition. (NR-Vis) quantifies over every reachable path, so
+#     every arrival is a candidate. The projection is a min-fold over `distance` within each
+#     element, taken over the arrivals competition left VISIBLE (step 6).
 #     ★ A CARRIER KEYED FINER THAN THE DECLARATION IS NOT A MISMATCH, because the projection is
 #     part of the materialization and not a chore left to a consumer. The converse does not hold:
 #     A DECLARATION MAY NEVER KEY FINER THAN ITS CARRIER, and cannot, since no projection can
@@ -293,7 +295,7 @@ let
       answers = (if inbound then inboundRec else outbound).answers;
 
       # The distance rule's declared contract is `{ distance; from; label; to; } → int`
-      # (`viewDefinition`), and step 4's `<`, `trace`'s order and its canonical image all read what it
+      # (`viewDefinition`), and the projection's `<`, `trace`'s order and its canonical image all read what it
       # returns. A non-int is refused by name where it enters, so those comparators never see an
       # operand outside their domain; the check is a thunk in the fold and fires only where the
       # distance is read. A string used to be accepted and compared lexicographically ("10" < "9").
@@ -305,9 +307,14 @@ let
           refuse "viewRelation" "channel ${renderSubject name} declares a distance rule that returned ${renderValue d} for the step ${renderSubject step.label} from ${renderSubject step.from} to ${renderSubject step.to}; the rule is `{ distance; from; label; to; } → int`, and the projection compares the distances it returns";
 
       # Distance, folded along each witness. The residual derivative state — the admission policy
-      # still in force at the arrival, the component the ⟨node, derivative-state⟩ collapse is keyed
-      # on — is the calculus's own `state`, never stepped here.
-      measured = map (ans: {
+      # still in force at the arrival, a component `shadowed`'s records are keyed on — is the
+      # calculus's own `state`, never stepped here. An arrival's `name` is its index in the walk.
+      arrivals = prelude.imap0 (i: ans: {
+        name = toString i;
+        at = i;
+        value = arrivalOf ans;
+      }) answers;
+      arrivalOf = ans: {
         inherit (ans) node path;
         distance = foldl' (
           d: step:
@@ -319,31 +326,7 @@ let
           )
         ) 0 ans.path;
         admission = ans.state;
-      }) answers;
-
-      # 4 — the projection. Min over `distance` within each ⟨node, derivative-state⟩ class; a tie
-      # in distance keeps the first arrival in walk order, because the walk's order is the only
-      # order this step has any business pinning.
-      projected =
-        map
-          (
-            cls:
-            let
-              best = foldl' (acc: m: if m.distance < acc.distance then m else acc) (head cls.members) (
-                builtins.tail cls.members
-              );
-            in
-            best
-          )
-          (
-            groupsInWalkOrder (
-              m:
-              builtins.toJSON [
-                m.node
-                m.admission
-              ]
-            ) measured
-          );
+      };
 
       # 5 — (NR-Rel), over the WALK-INDEPENDENT data component. Reached through `relationEntries`,
       # not the datum-only `relationLookup`, so each contribution carries the component ENTRY'S
@@ -351,20 +334,74 @@ let
       # was read off, fixed at the component and never at the walk: the (a1) precision rider that
       # element identity is `(producer, ordinal)`, never the pair `(l, X)`, and that path-multiplicity
       # never enters it.
-      contributions = concatMap (
-        m:
-        map (entry: {
-          scope = m.node;
-          inherit (m) distance path admission;
-          inherit (def) relation;
-          datum = entry.datum;
-          channel = name;
-          element = {
-            producer = m.node;
-            inherit (entry) ordinal;
-          };
-        }) (relationAt m.node)
-      ) projected;
+      #
+      # A CANDIDATE IS ONE ARRIVAL AT THE ENTRIES OF ITS SCOPE THAT SHARE A COMPETITION KEY. `name` and
+      # `value` are its arrival and `at` its place in the walk; `key` is the competition key, `entries`
+      # what it reaches and `class` their address. `keyOf` is asked of every entry; nothing else is
+      # held per arrival and entry.
+      contributionOf = m: datum: ordinal: {
+        scope = m.node;
+        inherit (m) distance path admission;
+        inherit (def) relation;
+        inherit datum;
+        channel = name;
+        element = {
+          producer = m.node;
+          inherit ordinal;
+        };
+      };
+      candidates = concatMap (
+        arrival:
+        let
+          inherit (arrival) name value at;
+          held = entriesOnce.${attrKey value.node} or (keyedEntriesAt value.node);
+          byKey = builtins.groupBy (
+            e:
+            let
+              c = contributionOf value e.datum e.ordinal;
+              k = keyOf c;
+            in
+            if builtins.isString k then attrKey k else refuseKey c k
+          ) held.entries;
+          keys = builtins.attrNames byKey;
+        in
+        if held.entries == [ ] then
+          [ ]
+        else if length keys == 1 then
+          [
+            {
+              inherit name value at;
+              inherit (held) entries class;
+              key = head keys;
+            }
+          ]
+        else
+          map (key: {
+            inherit
+              name
+              value
+              at
+              key
+              ;
+            entries = byKey.${key};
+            class = classOf value.node byKey.${key};
+          }) (sort (j: k: (head byKey.${j}).ordinal < (head byKey.${k}).ordinal) keys)
+      ) arrivals;
+      inherit (def.channel) keyOf;
+      refuseKey =
+        c:
+        returned "viewRelation"
+          "channel ${renderSubject name}'s competition key 'keyOf', for the contribution at scope ${renderSubject c.scope},"
+          "a competition key is a string, because contributions sharing a key compete"
+          builtins.isString;
+      classOf =
+        s: entries:
+        attrKey (
+          builtins.toJSON [
+            s
+            (map (e: e.ordinal) entries)
+          ]
+        );
 
       # ★★★ THE LOOKUP IS THE PUBLISHED `relationEntries`' OWN DEFINITION, `entriesOf`, NOT A PRIVATE
       # TWIN OF IT — bound once per relation so the restated index is built once —
@@ -383,6 +420,31 @@ let
       # before this materialization begins and no step of it can add one. The discriminator that
       # used to sit at this line — severing the scope's out-edges to find the walk-independent
       # reading — is gone with the divergence that made two readings possible.
+      # Each scope's entries are looked up once, however many arrivals reach it.
+      entriesOnce = builtins.listToAttrs (
+        map (s: {
+          name = attrKey s;
+          value = keyedEntriesAt s;
+        }) scopes
+      );
+      keyedEntriesAt =
+        s:
+        let
+          entries = map (entry: {
+            inherit (entry) datum ordinal;
+            scope = s;
+            key = attrKey (
+              builtins.toJSON [
+                s
+                entry.ordinal
+              ]
+            );
+          }) (relationAt s);
+        in
+        {
+          inherit entries;
+          class = classOf s entries;
+        };
       entriesAt = carrierLib.entriesOf g;
       relationAt =
         scope:
@@ -533,15 +595,19 @@ let
       # paths that share a prefix. A node keyed by ranks would merge those children, and a third
       # path extending one of them would shadow the other: that drops a genuine survivor
       # (`test-a-rank-tie-between-distinct-labels-does-not-share-survival` pins it). A node keyed by
-      # labels merges two scopes reached by one label the same way. The address is `toJSON` of a
-      # list of `[ label scope ]` pairs, injective on lists of strings, and read through `attrKey`
-      # because a scope id may carry string context; two members share a node iff their step
-      # prefixes are `==`, and survival is still decided by `<` on ranks, never by the address.
+      # labels merges two scopes reached by one label the same way. A node is the list of members
+      # that share its prefix, so the prefix itself is never named. Members part by `toJSON` of the
+      # next step, injective on strings and read through `attrKey` because a scope
+      # id may carry string context; survival is still decided by `<` on ranks, never by that address.
       #
-      # The cost is Θ(Σ ℓ²) over the group's members, ℓ a member's path length (each prefix address
-      # is rebuilt), so it is linear in the number of members, scopes and distinct words; nothing
-      # is sorted and no member is scanned against the survivors. `ci/tests/relation.nix` checks it
-      # against the pairwise definition over the published `pathPrecedes`.
+      # The cost is O(Σ ℓ) over the group's ARRIVALS, ℓ an arrival's path length: they go down the
+      # tree of step prefixes together, no prefix is rebuilt, a step they all share costs each one
+      # comparison and no record, and an arrival stops where it is beaten or alone. The data at one
+      # scope share their arrivals' result, which cannot differ between them: they have one path. The
+      # arrivals are every admitted route, so on stacked joins their number is exponential, as the
+      # walk's is. `ci/tests/relation.nix` checks the result against the pairwise definition over the
+      # published `pathPrecedes`, `ci/tests/path-order.nix` against Fig. 1's rules over routes it lists
+      # itself, and `ci/tests-process.nix` pins the cost.
       #
       # ★ THE `seq` IS BOTH ALPHABET REFUSALS' ONLY REACH INTO THE EMPTY CASE, and it is here rather
       # than at the binding because `map` over NO groups would never force the order at all — a
@@ -549,98 +615,417 @@ let
       # to gather nothing would then answer `[ ]` instead of refusing, which is this library's own
       # named defect: an empty answer standing in for a refusal.
       #
-      # ★★ A GROUP DOES FORCE IT — every member's survival reads `rankOf` at every node of its
-      # word, a singleton's included — so the reach this `seq` owns is the EMPTY case alone.
-      # MEASURED by removing it: only the two empty-gather cells go radioactive. It stays, because
-      # without it the order is forced at no reachable point of a query that gathers nothing.
+      # ★★ A SHARED PREFIX DOES FORCE IT — a member that shares one has its rank read there. A
+      # singleton's survival reads none, so this `seq` owns the singleton case beside the empty one.
+      # MEASURED by removing it: the two empty-gather cells and the one whose foreign admission reaches
+      # the root alone answer instead of refusing. It stays, because without it the order is forced at
+      # no reachable point of a query that gathers nothing or one arrival.
       competed = builtins.seq effectiveOrder (
-        map
-          (
-            grp:
+        map (
+          grp:
+          let
+            routes = routesOf grp.members;
+            survives = unbeatenAmong routes;
+            # The attribution: which component of `<ₑ` holds a pair that shadows `c`. A `d <ₑ c`
+            # diverges from `c` at a node `u`, and its pair is the MARK's iff `rankₘ` already
+            # separates the two symbols there, the QUERY's iff the mark ties them and `rank_q`
+            # separates them. Every such pair's component is named in `orders`, as `withheld`'s
+            # `marks` names every mark, so the list is never empty for a shadowed member. It reads
+            # every node of a reported member's word and not only the one where it is first beaten, so
+            # no beaten route is dropped; a node on no reported member's word names nothing anyone
+            # reads, and is not visited. A node that is visited holds EVERY route through it: the
+            # rival may be visible, or a losing route that is not reported. Built per group, and only
+            # when read.
+            blame = builtins.groupBy (b: b.name) (
+              concatMap (level: concatMap (blameAt isReported) level.nodes) (
+                descend false (filter (g: builtins.any isReported g.routes)) routes
+              )
+            );
+            isReported = r: reported ? ${r.name};
+            reported = builtins.listToAttrs losers;
+            ordersOf =
+              x:
+              let
+                found = map (b: b.order) (blame.${x.name} or [ ]);
+              in
+              filter (o: elem o found) [
+                "orderMark"
+                "order"
+              ];
+            # One arrival per ⟨element, derivative-state⟩ class of losing arrivals: its nearest one.
+            losers = map (cls: nearest cls.members) (
+              groupsInWalkOrder
+                (
+                  x:
+                  builtins.toJSON [
+                    x.entry.key
+                    x.value.admission
+                  ]
+                )
+                (
+                  concatMap reachOf (
+                    classesBy (
+                      x:
+                      attrKey (
+                        builtins.toJSON [
+                          x.class
+                          x.value.admission
+                        ]
+                      )
+                    ) (filter (x: !(survives x)) grp.members)
+                  )
+                )
+            );
+          in
+          {
+            inherit (grp) key members;
+            inherit survives;
+            visible = filter survives grp.members;
+            shadowed = map (x: contributionAt x // { orders = ordersOf x; }) losers;
+          }
+        ) groups
+      );
+      # A group holds one candidate per arrival, in walk order.
+      routesOf = map (x: {
+        inherit (x) name;
+        inherit (x.value) path;
+      });
+      unbeatenAmong =
+        routes:
+        let
+          standing = builtins.listToAttrs (concatMap (level: level.won) (descend true (lists: lists) routes));
+        in
+        x: standing ? ${x.name};
+      # A key's group stands where the key is first met in the walk.
+      groups =
+        let
+          members = builtins.groupBy (x: x.key) candidates;
+        in
+        map (x: {
+          inherit (x) key;
+          members = members.${x.key};
+        }) (firstOfEach candidates);
+
+      # Members reaching the same entries are one class, in walk order of their first member; a class
+      # is folded once, however many entries it reaches.
+      classesBy =
+        address: xs:
+        sort (a: b: (head a).at < (head b).at) (builtins.attrValues (builtins.groupBy address xs));
+      # A class's nearest arrival, once per entry it reaches.
+      reachOf =
+        cls:
+        let
+          x = nearest cls;
+        in
+        map (entry: {
+          inherit (x) name value at;
+          inherit entry;
+        }) x.entries;
+      contributionAt = x: contributionOf x.value x.entry.datum x.entry.ordinal;
+
+      # The descent, one item per round. `nodes` are the prefixes two or more routes still share and
+      # part at, each as its symbols: the next step's label, or `$`, its rank, and the routes that take
+      # it, which part again at `depth` or below.
+      # `won` are the routes no rival can beat from here on: the ones alone at their prefix, and the
+      # ones that end there with the least rank. Under `prune` a beaten route stops where it is beaten.
+      # Every route below that prefix is beaten there with it, so no later minimum changes. `follow`
+      # picks, among the lists the routes part into, the ones to go on with; it takes or leaves a list
+      # whole.
+      descend =
+        prune: follow: routes:
+        let
+          roundOf =
+            round: groups:
             let
-              branchesOf =
-                c:
+              split = builtins.partition (g: length g.routes > 1) groups;
+              nodes = map (
+                g:
                 let
-                  s =
-                    map (step: [
-                      step.label
-                      step.to
-                    ]) c.path
-                    ++ [ [ "$" ] ];
+                  depth = partingOf g;
+                  below = depth + 1;
                 in
-                builtins.genList (i: {
-                  node = attrKey (builtins.toJSON (builtins.genList (j: builtins.elemAt s j) i));
-                  rank = effectiveOrder.rankOf (head (builtins.elemAt s i));
-                }) (length s);
-              minRank = builtins.mapAttrs (
-                _: bs: foldl' (m: b: if b.rank < m then b.rank else m) (head bs).rank bs
-              ) (builtins.groupBy (b: b.node) (concatMap branchesOf grp.members));
-              survives = c: builtins.all (b: b.rank == minRank.${b.node}) (branchesOf c);
-              # The attribution: which component of `<ₑ` holds a pair that shadows `c`. A `d <ₑ c`
-              # diverges from `c` at a node `u`, and its pair is the MARK's iff `rankₘ` already
-              # separates the two symbols there, the QUERY's iff the mark ties them and `rank_q`
-              # separates them. Every such pair's component is named in `orders`, as `withheld`'s
-              # `marks` names every mark, so the list is never empty for a shadowed member. Built per
-              # group, and only when read.
-              pairsOf =
-                c:
-                let
-                  s =
-                    map (step: [
-                      step.label
-                      step.to
-                    ]) c.path
-                    ++ [ [ "$" ] ];
-                in
-                builtins.genList (
-                  i:
+                map (
+                  routes:
                   let
-                    l = head (builtins.elemAt s i);
+                    first = (head routes).path;
+                    label = if length first == depth then "$" else (builtins.elemAt first depth).label;
                   in
                   {
-                    node = attrKey (builtins.toJSON (builtins.genList (j: builtins.elemAt s j) i));
-                    m = markRank l;
-                    q = qRank l;
+                    inherit routes label;
+                    depth = below;
+                    rank = effectiveOrder.rankOf label;
                   }
-                ) (length s);
-              pairs = concatMap pairsOf grp.members;
-              tiedAt =
-                b:
-                builtins.toJSON [
-                  b.node
-                  b.m
-                ];
-              minM = builtins.mapAttrs (_: bs: foldl' (m: b: if b.m < m then b.m else m) (head bs).m bs) (
-                builtins.groupBy (b: b.node) pairs
-              );
-              minQ = builtins.mapAttrs (_: bs: foldl' (m: b: if b.q < m then b.q else m) (head bs).q bs) (
-                builtins.groupBy tiedAt pairs
-              );
-              ordersOf =
-                c:
-                let
-                  bs = pairsOf c;
-                in
-                (if builtins.any (b: minM.${b.node} < b.m) bs then [ "orderMark" ] else [ ])
-                ++ (if builtins.any (b: minQ.${tiedAt b} < b.q) bs then [ "order" ] else [ ]);
+                ) (builtins.attrValues (builtins.groupBy (symbolAt depth) g.routes))
+              ) split.right;
+              kept =
+                if prune then
+                  map (
+                    symbols:
+                    let
+                      least = leastOf (x: x.rank) symbols;
+                    in
+                    filter (x: x.rank == least) symbols
+                  ) nodes
+                else
+                  nodes;
+              next = concatMap (symbols: follow (filter (x: x.label != "$") symbols)) kept;
             in
             {
-              inherit (grp) key;
-              visible = filter survives grp.members;
-              shadowed = map (c: c // { orders = ordersOf c; }) (filter (c: !(survives c)) grp.members);
+              # Forced as it is made, so a long path nests no thunks.
+              key = builtins.seq (length next) round;
+              inherit nodes next;
+              won =
+                map
+                  (r: {
+                    inherit (r) name;
+                    value = true;
+                  })
+                  (
+                    concatMap (g: g.routes) split.wrong
+                    ++ concatMap (concatMap (x: if x.label == "$" then x.routes else [ ])) kept
+                  );
+            };
+        in
+        builtins.genericClosure {
+          startSet = [
+            (roundOf 0 [
+              {
+                depth = 0;
+                inherit routes;
+              }
+            ])
+          ];
+          operator = round: if round.next == [ ] then [ ] else [ (roundOf (round.key + 1) round.next) ];
+        };
+      # What tells a node's routes apart: the next step, or the end. The node fixes the scope the step
+      # leaves.
+      symbolAt =
+        depth: r:
+        if length r.path == depth then "$" else attrKey (builtins.toJSON (builtins.elemAt r.path depth));
+      # The depth the routes of a list part at. Below it every route takes one step, so there is
+      # nothing to rank. Each step is compared with every route's, first with the last one's, which
+      # settles most lists: nothing is assumed about the order the engine answers in. It costs one
+      # comparison per route and step and allocates no thunk for it: a route that took the steps before
+      # `i` has at least `i` of them, so it ends there or has the step.
+      partingOf =
+        { depth, routes, ... }:
+        let
+          first = (head routes).path;
+          last = (builtins.elemAt routes (length routes - 1)).path;
+          paths = map (r: r.path) routes;
+          agree =
+            i:
+            i < length first
+            && i < length last
+            && (
+              let
+                step = builtins.elemAt first i;
+              in
+              builtins.elemAt last i == step
+              && builtins.all (p: length p != i && builtins.elemAt p i == step) paths
+            );
+        in
+        if agree depth then
+          depth
+          + length (
+            builtins.genericClosure {
+              startSet = [ { key = depth; } ];
+              operator = i: if agree (i.key + 1) then [ { key = i.key + 1; } ] else [ ];
             }
           )
+        else
+          depth;
+      leastOf =
+        rankAt: xs:
+        foldl' (
+          least: x:
+          let
+            here = rankAt x;
+          in
+          if here < least then here else least
+        ) (rankAt (head xs)) (builtins.tail xs);
+      # The components that beat each reported route at one node, their ranks least over every symbol
+      # taken there.
+      blameAt =
+        isReported: symbols:
+        let
+          markAt = x: markRank x.label;
+          queryAt = x: qRank x.label;
+          least = leastOf markAt symbols;
+          beaten =
+            order: xs:
+            map (r: {
+              inherit (r) name;
+              inherit order;
+            }) (filter isReported (concatMap (x: x.routes) xs));
+        in
+        beaten "orderMark" (filter (x: markAt x > least) symbols)
+        ++ concatMap (
+          tied:
+          let
+            leastTied = leastOf queryAt tied;
+          in
+          beaten "order" (filter (x: queryAt x > leastTied) tied)
+        ) (builtins.attrValues (builtins.groupBy (x: toString (markAt x)) symbols));
+
+      # The projection: min over `distance` among an element's VISIBLE arrivals; a tie keeps the
+      # first arrival in walk order. Before competition it would drop a visible path.
+      nearest =
+        xs:
+        foldl' (
+          best: x:
+          if
+            x.value.distance < best.value.distance
+            || (x.value.distance == best.value.distance && x.at < best.at)
+          then
+            x
+          else
+            best
+        ) (head xs) (builtins.tail xs);
+
+      # One item per key, in order of first appearance: `genericClosure` keeps the first
+      # item of each `key`.
+      firstOfEach =
+        xs:
+        builtins.genericClosure {
+          startSet = xs;
+          operator = _: [ ];
+        };
+
+      # THE RESULT-ORDER SEAM. Which items are visible is settled above; the sequence they are listed
+      # in is decided by these two functions and nowhere else. Neither says which sequence is right:
+      # path order is a rule about sets.
+      #
+      # Every ⟨scope, derivative-state⟩ class has one REPRESENTATIVE, its nearest arrival, and the
+      # class stands where the walk first reaches it. An element stands at the first class whose
+      # representative no other representative of its group beats, and a group at the first class
+      # whose representative carries its key. An element or a group no representative places stands at
+      # its first arrival.
+      #
+      # Two shortcuts, neither of which changes a place. A representative that no ROUTE beats is
+      # beaten by no representative, so the representatives compete among themselves only when one
+      # that is beaten comes first. And where the key is constant over each element's arrivals, a
+      # group holds all of a scope's arrivals or none: its classes are the scope's own, one reached in
+      # a single state stands at its first arrival, only the scopes that hold a visible element are
+      # placed, and the groups already stand in order.
+      elementSequence =
+        grp: classes: visibleOf:
+        let
+          reached = classesBy (x: x.class) grp.members;
+          statesOf = classesBy (x: builtins.toJSON x.value.admission);
+          oneState = cls: builtins.all (x: x.value.admission == (head cls).value.admission) cls;
+          ofGroup =
+            if keysReadRoutes then
+              representatives grp.members
+            else
+              concatMap (cls: map (c: nearest c // { inherit (head c) at; }) (statesOf cls)) reached;
+          leads =
+            let
+              names = builtins.listToAttrs ofGroup;
+              among = unbeatenAmong (routesOf (filter (x: names ? ${x.name}) grp.members));
+            in
+            x: grp.survives x || among x;
+          placeOfScope =
+            cls:
+            let
+              go =
+                cs:
+                if cs == [ ] then
+                  (head cls).at
+                else if leads (nearest (head cs)) then
+                  (head (head cs)).at
+                else
+                  go (builtins.tail cs);
+            in
+            if oneState cls then (head cls).at else go (statesOf cls);
+          led = placesOf (filter leads ofGroup);
+          isLed = builtins.listToAttrs (
+            map (e: {
+              name = e.key;
+              value = null;
+            }) led
+          );
+          unled = filter (e: !(isLed ? ${e.key})) (placesOf grp.members);
+        in
+        if length classes == 1 then
+          (head (head classes)).entries
+        else
+          filter (e: visibleOf ? ${e.key}) (
+            if keysReadRoutes then
+              sort (a: b: a.at < b.at || (a.at == b.at && a.ordinal < b.ordinal)) (led ++ unled)
+            else
+              concatMap (p: p.entries) (
+                sort (a: b: a.at < b.at) (
+                  map (cls: {
+                    inherit (head cls) entries;
+                    at = placeOfScope cls;
+                  }) (filter (cls: visibleOf ? ${(head (head cls).entries).key}) reached)
+                )
+              )
+          );
+      groupSequence =
+        grps:
+        if !keysReadRoutes then
+          grps
+        else
+          map (p: p.grp) (
+            sort (a: b: a.at < b.at) (
+              map (grp: {
+                inherit grp;
+                at = (head (representatives grp.members ++ grp.members)).at;
+              }) grps
+            )
+          );
+      # Whether two arrivals at one scope part its entries among the keys differently.
+      keysReadRoutes =
+        length groups > 1
+        && builtins.any (
+          xs:
+          let
+            first = builtins.listToAttrs (
+              map (x: {
+                name = x.key;
+                value = x.class;
+              }) (filter (x: x.at == (head xs).at) xs)
+            );
+          in
+          builtins.any (x: (first.${x.key} or null) != x.class) xs
+        ) (builtins.attrValues (builtins.groupBy (x: attrKey x.value.node) candidates));
+      # The members that represent their class, each at the class's place, in order of place.
+      representatives =
+        members:
+        sort (a: b: a.at < b.at) (
+          map (x: x // { at = placeOf.${x.name}; }) (filter (x: placeOf ? ${x.name}) members)
+        );
+      placeOf = builtins.listToAttrs (
+        map
+          (cls: {
+            inherit (nearest cls) name;
+            value = (head cls).at;
+          })
           (
-            groupsInWalkOrder (
-              c:
-              returned "viewRelation"
-                "channel ${renderSubject name}'s competition key 'keyOf', for the contribution at scope ${renderSubject c.scope},"
-                "a competition key is a string, because contributions sharing a key compete"
-                builtins.isString
-                (def.channel.keyOf c)
-            ) contributions
+            builtins.attrValues (
+              builtins.groupBy (
+                x:
+                attrKey (
+                  builtins.toJSON [
+                    x.value.node
+                    x.value.admission
+                  ]
+                )
+              ) candidates
+            )
           )
       );
+      elementsOf = xs: firstOfEach (concatMap (cls: (head cls).entries) (classesBy (x: x.class) xs));
+      # The same, each with the place of its first arrival.
+      placesOf =
+        xs:
+        firstOfEach (
+          concatMap (cls: map (e: e // { inherit (head cls) at; }) (head cls).entries) (
+            classesBy (x: x.class) xs
+          )
+        );
 
       # 6a — the SPANNING REFUSAL, and 6b — the PER-GROUP ELEMENT COLLAPSE. AUTHORSHIP-VISIBILITY:
       # the element is the DECLARATION's, not the walk's, so it competes ONCE regardless of how
@@ -648,55 +1033,49 @@ let
       # already shadowed never reaches an element check, or a declaration that competes cleanly
       # would be refused for a rival it already beat.
       #
-      # 6a flattens every surviving contribution to a pair of ⟨its element key, its group's key⟩
-      # and groups BY THE ELEMENT KEY. An element whose pairs carry more than one DISTINCT group
-      # key spans groups: `k` split one authored declaration across two competitions, and nothing
-      # downstream is handed a set `k` did not define (ADR-0024 ruling 5 — tie-set disposition is
-      # within the group k defines, never across groups). Refused by name, not resolved by a
-      # priority nobody declared.
-      elementKeyOf =
-        c:
-        builtins.toJSON [
-          c.element.producer
-          c.element.ordinal
-        ];
-
-      spanningElements = filter (eg: length (groupsInWalkOrder (p: p.groupKeyStr) eg.members) > 1) (
-        groupsInWalkOrder (p: p.elementKey) (
+      # 6a lists each group's surviving elements beside the group's key and groups BY THE ELEMENT KEY,
+      # before 6b's collapse. An element found under more than one group key spans groups: `k` split
+      # one authored declaration across two competitions, and nothing downstream is handed a set `k`
+      # did not define (ADR-0024 ruling 5 — tie-set disposition is within the group k defines, never
+      # across groups). Refused by name, not resolved by a priority nobody declared.
+      spanningElements = filter (eg: length eg.members > 1) (
+        groupsInWalkOrder (p: p.element.key) (
           concatMap (
             grp:
-            map (c: {
-              inherit c;
+            map (element: {
+              inherit element;
               groupKey = grp.key;
-              groupKeyStr = builtins.toJSON grp.key;
-              elementKey = elementKeyOf c;
-            }) grp.visible
+            }) (elementsOf grp.visible)
           ) competed
         )
       );
 
-      # 6b runs only once 6a has passed, so every element left is visible under exactly one group:
-      # the collapse is LOCAL to that group — `builtins.groupBy` its `visible` by the element key
-      # and keep each sub-group's `head`, which `groupBy`'s own list-order-preservation makes the
-      # WALK-FIRST arrival, matching a diamond minting exactly one element and a collision minting
-      # two (distinct producers never share an element key).
+      # 6b runs only once 6a has passed, so every element left is visible under exactly one group and
+      # the collapse is LOCAL to that group: a diamond contributes exactly one element and a collision
+      # two (distinct producers never share an element key). The arrival kept is the NEAREST visible
+      # one, whatever derivative state it ends in.
       competedCollapsed =
         if spanningElements != [ ] then
           let
             eg = head spanningElements;
-            groups = groupsInWalkOrder (p: p.groupKeyStr) eg.members;
-            keys = map (g0: (head g0.members).groupKey) groups;
-            c0 = (head eg.members).c;
+            keys = map (p: p.groupKey) eg.members;
+            element = (head eg.members).element;
           in
-          refuse "viewRelation" "channel ${renderSubject name} declares a competition key that SPLITS one element: the datum authored at scope '${c0.element.producer}' (data entry ${toString c0.element.ordinal}) survives under ${toString (length keys)} competition keys (${quote (map builtins.toJSON keys)}), so one authored declaration would contribute once per key; a competition key must be constant over an element's arrivals, and the three contribution fields that can differ across them — admission, distance, path — are path-derived"
+          refuse "viewRelation" "channel ${renderSubject name} declares a competition key that SPLITS one element: the datum authored at scope '${element.scope}' (data entry ${toString element.ordinal}) survives under ${toString (length keys)} competition keys (${quote (map builtins.toJSON keys)}), so one authored declaration would contribute once per key; a competition key must be constant over an element's arrivals, and the three contribution fields that can differ across them — admission, distance, path — are path-derived"
         else
           map (
             grp:
-            grp
-            // {
-              visible = map (g0: head g0.members) (groupsInWalkOrder elementKeyOf grp.visible);
+            let
+              classes = classesBy (x: x.class) grp.visible;
+              visibleOf = builtins.groupBy (x: x.entry.key) (concatMap reachOf classes);
+            in
+            {
+              inherit (grp) key shadowed;
+              visible = map (e: contributionAt (nearest visibleOf.${e.key})) (
+                elementSequence grp classes visibleOf
+              );
             }
-          ) competed;
+          ) (groupSequence competed);
 
       tieRank =
         if def.tieSet.arm == "orderedFold" then

@@ -77,8 +77,8 @@ let
 
   # ── A DIAMOND WITH A SHORTCUT, for the projection ──
   # `a` is reachable from `d` in ONE hop and in TWO, and both arrivals sit in the SAME derivative
-  # state — `up*` steps to `up*` — so they share a ⟨node, derivative-state⟩ class and the
-  # projection has something to fold.
+  # state — `up*` steps to `up*`. They part at the scope, so both are visible and the projection has
+  # something to fold.
   # The letter is `up`, not `parent`: `parent` is the calculus's containment, a function, and `d`
   # has two ancestors here.
   dLabels = v.edgeLabels { letters = [ "up" ]; };
@@ -751,8 +751,8 @@ let
   #   leaf -include-> b -parent-> top     (state after: the "started on include" residual)
   #
   # ★★★ O0's TWO MASKERS, DEFEATED BOTH. A single-derivative-state admission (e.g. `f.admission`,
-  # `(parent|include)*`) collapses both arrivals to ONE class at step 4 before step 6a ever runs —
-  # `diamondAdmission` below is ASYMMETRIC so the two states stay distinct. A LAYERED label order
+  # `(parent|include)*`) gives both arrivals ONE residual state, so no key over `admission` can split
+  # them — `diamondAdmission` below is ASYMMETRIC so the two states stay distinct. A LAYERED label order
   # (e.g. `f.order`, gen-view's own shipped default) shadows one arrival at step 6 before 6a/6b ever
   # sees two — every declaration below states `f.flatOrder` explicitly, `ci/fixture.nix`'s existing
   # flat binding, never a custom one.
@@ -1174,7 +1174,7 @@ in
       };
     };
 
-    # ── THE PROJECTION: A MIN-FOLD OVER `distance` WITHIN EACH ⟨node, derivative-state⟩ CLASS ──
+    # ── THE PROJECTION: A MIN-FOLD OVER `distance` AMONG AN ELEMENT'S VISIBLE ARRIVALS ──
     # Two witnesses reach `a`; one survives, and it is the nearer one. ★ A CARRIER KEYED FINER THAN
     # THE DECLARATION IS NOT A MISMATCH — the projection is part of the materialization and not a
     # chore left to the consumer.
@@ -1205,8 +1205,8 @@ in
         {
           witnesses = builtins.length atA;
           lengths = builtins.sort builtins.lessThan (map (ans: builtins.length ans.path) atA);
-          # And both sit in the SAME derivative state, which is what makes them one class rather
-          # than two: `up*` steps to `up*`, at one hop and at two.
+          # And both sit in the SAME derivative state, so nothing but the route tells them apart
+          # : `up*` steps to `up*`, at one hop and at two.
           states = map (ans: ans.state) atA;
         };
       expected = {
@@ -2417,9 +2417,9 @@ in
 
     # ★★★ O0 — THE PRECONDITION EVERY DIAMOND ORACLE BELOW DEPENDS ON. Three declarations, one
     # graph, differing in EXACTLY the field each masker owns. The two masked arms read the SAME
-    # `n = 1` regardless of which library evaluates them — a single-derivative-state admission
-    # collapses both arrivals at step 4 before 6a/6b ever sees two, and a layered order shadows one
-    # at step 6 before 6a/6b ever sees two — so their non-discrimination is exhibited here directly,
+    # `n = 1` regardless of which library evaluates them — under a single-derivative-state admission
+    # a collapse per state already leaves one arrival, and a layered order shadows one at step 6
+    # before 6a/6b ever sees two — so their non-discrimination is exhibited here directly,
     # not asserted. The discriminating arm's RED reading (`n = 2`) is driven separately, against a
     # stashed `lib/`, and recorded in the build report; GREEN is measured here.
     test-o0-two-maskers-each-hide-the-diamond-defect = {
@@ -2465,7 +2465,8 @@ in
 
     # ── O1 — A diamond mints exactly ONE element, and the collapsed arrival is recorded NOWHERE ──
     # Asserts the count, the coordinate, the value, `shadowed` AND the survivor's `admission` — the
-    # last is the only thing in §3 that pins WHICH arrival 6b keeps (walk-first, never walk-last).
+    # last is the only thing in §3 that pins WHICH arrival 6b keeps on a tie in distance (walk-first,
+    # never walk-last); `path-order` pins the nearest one where the distances differ.
     test-o1-diamond-mints-exactly-one-element = {
       expr =
         let
