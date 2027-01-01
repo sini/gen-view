@@ -42,8 +42,9 @@ word**, and `carrier` refuses an alphabet and a relation sort that overlap.
 
 The regular-expression kernel is **cited, not reinvented**: the label well-formedness and label
 order are built by gen-scope's `wellFormed` and `labelOrder`, and its `resolve` steps Brzozowski
-(1964) derivatives in a normal form, which is what bounds the derivative state set (Thm 5.2, over
-the similarity of Def 5.2, whose ACI identities the normalization must *perform*).
+(1964) derivatives under gen-scope's enlarged smart-constructor normal form (`lib/regex.nix`,
+which proves derivative-state finiteness by structural induction over that normal form rather than
+citing Brzozowski Thm 5.2 alone, since Thm 5.2 covers only the ACI identities of alternation).
 
 ## The name
 
