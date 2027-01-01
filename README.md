@@ -316,6 +316,9 @@ neededBy {
 }                        # ⇒ the LIST of contributions from the nodes that import the id
 ```
 
+Inside a gen-scope `circular` step, `referenceResolution` reads the round's edges from the previous
+level, so ask the same query outside the round on the settled graph for the final binding.
+
 `neededBy` is the **projection of the datum at each node that imports an id**, among those the
 predicate admits. The name is the owner's, ruled as the stated inverse of `includes`. It is **not a
 base relation**: it is a *rule-defined relation made to appear as one* — Manchanda & Warren again,
